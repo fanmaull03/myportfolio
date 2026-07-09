@@ -1,5 +1,6 @@
 import { motion } from 'framer-motion';
 import { useLang } from '../context/LangContext';
+import { social } from '../data/social';
 import Magnetic from './Magnetic';
 
 const CONTACT_BLOBS = [
@@ -63,17 +64,19 @@ export default function Contact() {
 
       <Magnetic
         data-cursor-hover
-        href="mailto:ifanmaul03@gmail.com"
+        href={`mailto:${social.email}`}
         className="mt-[30px] mb-2 inline-block border-b-2 border-pink-500 pb-1 font-heading font-semibold"
         style={{ fontSize: 'clamp(20px,3.5vw,34px)', color: 'var(--text-h)' }}
       >
-        ifanmaul03@gmail.com
+        {social.email}
       </Magnetic>
 
       <div className="mt-8 flex flex-wrap justify-center gap-3.5">
         <Magnetic
           data-cursor-hover
-          href="#"
+          href={social.github}
+          target="_blank"
+          rel="noopener noreferrer"
           className="glass rounded-2xl px-6 py-[13px] text-sm font-semibold"
           style={{ color: 'var(--text-h)' }}
         >

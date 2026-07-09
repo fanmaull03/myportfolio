@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useMemo, useState } from 'react';
 import { useLang } from '../context/LangContext';
-import { projects } from '../data/projects';
+import { useProjects } from '../hooks/usePortfolioData';
 import { worksFilters } from '../data/skills';
 import { rgba, glowShadow } from '../lib/color';
 import { categoryIconFor } from '../lib/projectIcons';
@@ -14,12 +14,13 @@ const isFeatured = (i) => i % 3 === 0;
 
 export default function SelectedWorks() {
   const { t, lang } = useLang();
+  const { projects, loading, error } = useProjects();
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(null);
 
   const filtered = useMemo(
     () => projects.filter((p) => filter === 'all' || p.cats.includes(filter)),
-    [filter]
+    [projects, filter]
   );
 
   return (
@@ -64,9 +65,22 @@ export default function SelectedWorks() {
         })}
       </div>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:[grid-auto-flow:dense]">
-        <AnimatePresence mode="popLayout">
-          {filtered.map((p, i) => {
+      {loading ? (
+        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
+          {t.worksLoading}
+        </div>
+      ) : error ? (
+        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
+          {t.worksError}
+        </div>
+      ) : filtered.length === 0 ? (
+        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
+          {t.worksEmpty}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 lg:[grid-auto-flow:dense]">
+          <AnimatePresence mode="popLayout">
+            {filtered.map((p, i) => {
             const featured = isFeatured(i);
             const titleSize = featured ? 24 : 17;
             const techCount = featured ? 5 : 3;
@@ -83,16 +97,54 @@ export default function SelectedWorks() {
                 whileHover={{ y: -6 }}
                 transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
                 onClick={() => setSelected(p)}
-                className={`group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-[22px] p-5 ${
+                className={`group relative flex cursor-pointer flex-col justify-end overflow-hidden rounded-[22px] p-5 backdrop-blur-xl ${
                   featured ? 'min-h-[270px] sm:col-span-2' : 'min-h-[190px]'
                 }`}
                 style={{
-                  background: `linear-gradient(155deg, ${rgba(p.accent, 0.55)}, ${rgba(p.accent, 0.16)} 55%, rgba(6,9,18,.92) 100%)`,
-                  border: `1px solid ${rgba(p.accent, 0.32)}`,
-                  boxShadow: glowShadow(p.accent),
+                  background: 'rgba(255, 255, 255, 0.06)',
+                  backdropFilter: 'blur(20px) saturate(180%)',
+                  WebkitBackdropFilter: 'blur(20px) saturate(180%)',
+                  border: `1px solid ${rgba(p.accent, 0.25)}`,
+                  boxShadow: `0 8px 32px rgba(0,0,0,0.2), inset 0 1px 0 rgba(255,255,255,0.08), ${glowShadow(p.accent)}`,
+                  borderTop: `2px solid ${p.accent}`,
                 }}
               >
-                <div className="absolute top-4 right-4 left-4 flex items-start justify-between">
+                {/* Darkens the card in light theme so the white text stays
+                    legible against the near-transparent glass background;
+                    a no-op in dark theme (--card-text-scrim is transparent). */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 rounded-[22px]"
+                  style={{ background: 'var(--card-text-scrim)' }}
+                />
+
+                <div className="relative z-10 mb-2 flex flex-wrap gap-[6px] opacity-0 transition-all duration-300 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
+                  {p.tech.slice(0, techCount).map((tc) => (
+                    <span
+                      key={tc}
+                      className="rounded-lg px-2 py-[4px] font-mono text-[10.5px] text-white"
+                      style={{ background: 'rgba(0,0,0,.4)', border: `1px solid ${rgba(p.accent, 0.4)}` }}
+                    >
+                      {tc}
+                    </span>
+                  ))}
+                </div>
+
+                <h3
+                  className="relative z-10 font-heading font-bold text-white"
+                  style={{ fontSize: titleSize, textShadow: '0 2px 12px rgba(0,0,0,.5)' }}
+                >
+                  {p.title}
+                </h3>
+
+                <p
+                  className="relative z-10 mt-1.5 line-clamp-2 text-[13px] leading-[1.5]"
+                  style={{ color: 'rgba(255,255,255,.9)' }}
+                >
+                  {p.desc[lang]}
+                </p>
+
+                <div className="absolute top-4 right-4 left-4 z-10 flex items-start justify-between">
                   <div
                     className="flex h-9 w-9 items-center justify-center rounded-xl"
                     style={{ background: 'rgba(0,0,0,.32)', border: `1px solid ${rgba(p.accent, 0.5)}` }}
@@ -106,37 +158,12 @@ export default function SelectedWorks() {
                     {p.badge[lang]}
                   </span>
                 </div>
-
-                <div className="mb-2 flex flex-wrap gap-[6px] opacity-0 transition-all duration-300 group-hover:opacity-100 translate-y-2 group-hover:translate-y-0">
-                  {p.tech.slice(0, techCount).map((tc) => (
-                    <span
-                      key={tc}
-                      className="rounded-lg px-2 py-[4px] font-mono text-[10.5px] text-white"
-                      style={{ background: 'rgba(0,0,0,.4)', border: `1px solid ${rgba(p.accent, 0.4)}` }}
-                    >
-                      {tc}
-                    </span>
-                  ))}
-                </div>
-
-                <h3
-                  className="font-heading font-bold text-white"
-                  style={{ fontSize: titleSize, textShadow: '0 2px 12px rgba(0,0,0,.5)' }}
-                >
-                  {p.title}
-                </h3>
-
-                <p
-                  className="mt-1.5 line-clamp-2 text-[13px] leading-[1.5]"
-                  style={{ color: 'rgba(255,255,255,.8)' }}
-                >
-                  {p.desc[lang]}
-                </p>
               </motion.div>
             );
-          })}
-        </AnimatePresence>
-      </div>
+            })}
+          </AnimatePresence>
+        </div>
+      )}
 
       <ProjectModal project={selected} onClose={() => setSelected(null)} />
     </motion.section>

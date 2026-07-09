@@ -1,17 +1,6 @@
-// category is one of: 'organisasi' | 'bootcamp' | 'achievement' | 'professional'
-export const certifications = [
-  {
-    title: 'BNSP Junior Web Developer Certification',
-    category: 'professional',
-    color: '#FBBF24',
-    image: '/certificates/bnsp-junior-web-developer.png',
-    desc: {
-      id: 'Bagian dari proyek CinemaHub.',
-      en: 'Part of the CinemaHub project.',
-    },
-  },
-];
-
+// Certification data now lives in Supabase (see hooks/usePortfolioData.js).
+// `type` column values must match these keys: 'organisasi' | 'bootcamp' |
+// 'achievement' | 'professional'.
 export const certFilters = [
   { key: 'all', labelKey: 'fCertAll' },
   { key: 'organisasi', labelKey: 'fCertOrg' },

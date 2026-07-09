@@ -65,7 +65,7 @@ export default function CertModal({ cert, onClose }) {
             </div>
 
             <div className="p-5">
-              {imgOk ? (
+              {imgOk && cert.image ? (
                 <img
                   src={cert.image}
                   alt={cert.title}

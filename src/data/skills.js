@@ -75,10 +75,11 @@ export const techCategories = [
   },
 ];
 
+// Keys match the `category` slugs stored in Supabase's `projects.category`.
 export const worksFilters = [
   { key: 'all', labelKey: 'fAll' },
   { key: 'web', labelKey: 'fWeb' },
-  { key: 'aiml', labelKey: 'fAiml' },
-  { key: 'data', labelKey: 'fData' },
-  { key: 'cert', labelKey: 'fCert' },
+  { key: 'ai-ml', labelKey: 'fAiml' },
+  { key: 'data-science', labelKey: 'fData' },
+  { key: 'certification', labelKey: 'fCert' },
 ];

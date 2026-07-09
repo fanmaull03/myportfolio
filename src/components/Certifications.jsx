@@ -2,7 +2,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Award, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLang } from '../context/LangContext';
-import { certifications, certFilters } from '../data/certifications';
+import { useCertifications } from '../hooks/usePortfolioData';
+import { certFilters } from '../data/certifications';
 import { rgba, glowShadow } from '../lib/color';
 import CertModal from './CertModal';
 
@@ -28,7 +29,7 @@ function CertCard({ cert, onOpen }) {
         className="flex h-[150px] w-full items-center justify-center overflow-hidden rounded-2xl"
         style={{ background: `linear-gradient(140deg, ${rgba(cert.color, 0.35)}, ${rgba(cert.color, 0.08)})` }}
       >
-        {imgOk ? (
+        {imgOk && cert.image ? (
           <img
             src={cert.image}
             alt={cert.title}
@@ -51,13 +52,14 @@ function CertCard({ cert, onOpen }) {
 
 export default function Certifications() {
   const { t } = useLang();
+  const { certifications, loading, error } = useCertifications();
   const [filter, setFilter] = useState('all');
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
 
   const filtered = useMemo(
     () => certifications.filter((c) => filter === 'all' || c.category === filter),
-    [filter]
+    [certifications, filter]
   );
 
   useEffect(() => {
@@ -108,7 +110,15 @@ export default function Certifications() {
         })}
       </div>
 
-      {filtered.length === 0 ? (
+      {loading ? (
+        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
+          {t.certLoading}
+        </div>
+      ) : error ? (
+        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
+          {t.certError}
+        </div>
+      ) : filtered.length === 0 ? (
         <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
           {t.certEmpty}
         </div>

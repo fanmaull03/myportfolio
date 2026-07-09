@@ -14,6 +14,7 @@
   --glass-brd: rgba(255, 255, 255, 0.22);
   --card-solid: rgba(8, 11, 20, 0.94);
   --blob-op: 0.6;
+  --card-text-scrim: transparent;
 }
 
 :root[data-theme='light'] {
@@ -24,6 +25,7 @@
   --glass-brd: rgba(15, 23, 42, 0.12);
   --card-solid: rgba(255, 255, 255, 0.94);
   --blob-op: 0.55;
+  --card-text-scrim: linear-gradient(to top, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.35) 40%, transparent 75%);
 }
 
 * {
