@@ -1,33 +1,36 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { Award, ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import { useCertifications } from '../hooks/usePortfolioData';
 import { certFilters } from '../data/certifications';
 import { rgba, glowShadow } from '../lib/color';
 import CertModal from './CertModal';
+import SectionHeader from './SectionHeader';
 
-const PAGE_SIZE = 8;
-
-function CertCard({ cert, onOpen }) {
+function CertCard({ cert, index, onOpen }) {
   const [imgOk, setImgOk] = useState(true);
 
   return (
     <motion.div
       layout
       data-cursor-hover
-      initial={{ opacity: 0, scale: 0.94 }}
-      animate={{ opacity: 1, scale: 1 }}
+      initial={{ opacity: 0, x: 40 }}
+      whileInView={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, scale: 0.94 }}
+      viewport={{ once: true, amount: 0.3 }}
       whileHover={{ y: -6 }}
-      transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+      transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
       onClick={() => onOpen(cert)}
-      className="glass relative cursor-pointer overflow-hidden rounded-[20px] p-4"
+      className="glass sheen relative w-[270px] flex-shrink-0 cursor-pointer snap-start overflow-hidden rounded-[20px] p-4"
       style={{ boxShadow: glowShadow(cert.color) }}
     >
       <div
-        className="flex h-[150px] w-full items-center justify-center overflow-hidden rounded-2xl"
-        style={{ background: `linear-gradient(140deg, ${rgba(cert.color, 0.35)}, ${rgba(cert.color, 0.08)})` }}
+        className="relative flex h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl"
+        style={{
+          background: `linear-gradient(140deg, ${rgba(cert.color, 0.22)}, ${rgba(cert.color, 0.05)})`,
+          border: `1px solid ${rgba(cert.color, 0.2)}`,
+        }}
       >
         {imgOk && cert.image ? (
           <img
@@ -39,9 +42,15 @@ function CertCard({ cert, onOpen }) {
         ) : (
           <Award size={40} style={{ color: cert.color }} strokeWidth={1.4} />
         )}
+        <span
+          className="absolute top-2.5 left-2.5 rounded-full px-2 py-[3px] font-mono text-[10px]"
+          style={{ background: 'rgba(0,0,0,.45)', color: '#f4f1e8', border: `1px solid ${rgba(cert.color, 0.4)}` }}
+        >
+          {String(index + 1).padStart(2, '0')}
+        </span>
       </div>
       <h3
-        className="mt-3 font-heading text-[15px] leading-snug font-semibold"
+        className="mt-3.5 line-clamp-2 font-heading text-[15px] leading-snug font-semibold"
         style={{ color: 'var(--text-h)' }}
       >
         {cert.title}
@@ -54,38 +63,43 @@ export default function Certifications() {
   const { t } = useLang();
   const { certifications, loading, error } = useCertifications();
   const [filter, setFilter] = useState('all');
-  const [page, setPage] = useState(1);
   const [selected, setSelected] = useState(null);
+  const scroller = useRef(null);
 
   const filtered = useMemo(
     () => certifications.filter((c) => filter === 'all' || c.category === filter),
     [certifications, filter]
   );
 
-  useEffect(() => {
-    setPage(1);
-  }, [filter]);
-
-  const pageCount = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const paginated = filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const scrollBy = (dir) => scroller.current?.scrollBy({ left: dir * 300, behavior: 'smooth' });
 
   return (
-    <motion.section
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-      className="relative z-[2] mx-auto max-w-[1180px] px-6 pt-10 pb-[70px]"
-    >
-      <div className="mb-3 font-mono text-[13px] tracking-[2px] text-amber-400">{t.ebCert}</div>
-      <h2
-        className="mb-[26px] font-heading font-bold tracking-[-1px]"
-        style={{ fontSize: 'clamp(30px,4.5vw,52px)', color: 'var(--text-h)' }}
-      >
-        {t.tCert}
-      </h2>
+    <section className="relative z-[2] mx-auto max-w-[1180px] px-6 pt-10 pb-[80px]">
+      <div className="flex flex-wrap items-end justify-between gap-6">
+        <SectionHeader eyebrow={t.ebCert} title={t.tCert} />
+        <div className="mb-1 flex gap-2.5">
+          <button
+            data-cursor-hover
+            onClick={() => scrollBy(-1)}
+            aria-label="Scroll left"
+            className="glass flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105"
+            style={{ color: 'var(--accent)' }}
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <button
+            data-cursor-hover
+            onClick={() => scrollBy(1)}
+            aria-label="Scroll right"
+            className="glass flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105"
+            style={{ color: 'var(--accent)' }}
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+      </div>
 
-      <div className="mb-[30px] flex flex-wrap gap-2.5">
+      <div className="mt-8 mb-[26px] flex flex-wrap gap-2.5">
         {certFilters.map((f) => {
           const active = filter === f.key;
           return (
@@ -95,14 +109,10 @@ export default function Certifications() {
               onClick={() => setFilter(f.key)}
               className={
                 active
-                  ? 'cursor-pointer rounded-full border-none px-[18px] py-2.5 text-[13.5px] font-semibold whitespace-nowrap text-white shadow-[0_6px_18px_rgba(251,191,36,.35)] transition-all'
-                  : 'glass cursor-pointer rounded-full px-[18px] py-2.5 text-[13.5px] font-medium whitespace-nowrap transition-all'
+                  ? 'btn-pop cursor-pointer rounded-full px-[18px] py-2.5 text-[13.5px] font-semibold whitespace-nowrap transition-all'
+                  : 'glass cursor-pointer rounded-full px-[18px] py-2.5 text-[13.5px] font-medium whitespace-nowrap transition-all hover:scale-[1.03]'
               }
-              style={
-                active
-                  ? { background: 'linear-gradient(120deg,#FBBF24,#F59E0B)' }
-                  : { color: 'var(--text-b)' }
-              }
+              style={active ? undefined : { color: 'var(--text-b)' }}
             >
               {t[f.labelKey]}
             </button>
@@ -123,63 +133,23 @@ export default function Certifications() {
           {t.certEmpty}
         </div>
       ) : (
-        <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <AnimatePresence mode="popLayout">
-              {paginated.map((c) => (
-                <CertCard key={c.title} cert={c} onOpen={setSelected} />
-              ))}
-            </AnimatePresence>
-          </div>
-
-          {pageCount > 1 && (
-            <div className="mt-8 flex items-center justify-center gap-3">
-              <button
-                data-cursor-hover
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                disabled={page === 1}
-                aria-label="Previous page"
-                className="glass flex h-9 w-9 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-35"
-                style={{ color: 'var(--text-h)' }}
-              >
-                <ChevronLeft size={16} />
-              </button>
-
-              <div className="flex items-center gap-1.5">
-                {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) => (
-                  <button
-                    key={n}
-                    data-cursor-hover
-                    onClick={() => setPage(n)}
-                    aria-label={`Page ${n}`}
-                    className="flex h-8 w-8 items-center justify-center rounded-full text-[12.5px] font-semibold transition-all"
-                    style={
-                      n === page
-                        ? { background: 'linear-gradient(120deg,#FBBF24,#F59E0B)', color: '#fff' }
-                        : { color: 'var(--text-b)' }
-                    }
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-
-              <button
-                data-cursor-hover
-                onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
-                disabled={page === pageCount}
-                aria-label="Next page"
-                className="glass flex h-9 w-9 items-center justify-center rounded-full disabled:cursor-not-allowed disabled:opacity-35"
-                style={{ color: 'var(--text-h)' }}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          )}
-        </>
+        <div
+          ref={scroller}
+          className="no-scrollbar flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
+          style={{
+            maskImage: 'linear-gradient(90deg, #000 88%, transparent)',
+            WebkitMaskImage: 'linear-gradient(90deg, #000 88%, transparent)',
+          }}
+        >
+          <AnimatePresence mode="popLayout">
+            {filtered.map((c, i) => (
+              <CertCard key={c.title} cert={c} index={i} onOpen={setSelected} />
+            ))}
+          </AnimatePresence>
+        </div>
       )}
 
       <CertModal cert={selected} onClose={() => setSelected(null)} />
-    </motion.section>
+    </section>
   );
 }

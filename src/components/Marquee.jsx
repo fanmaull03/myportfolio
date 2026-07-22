@@ -57,17 +57,22 @@ export default function Marquee({ items, showIcons = false, speed = 45, directio
           const c = palette[i % palette.length];
           const Icon = showIcons ? TECH_ICONS[label] : null;
           return (
-            <div
-              key={label}
-              className="mx-1.5 flex flex-shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap backdrop-blur-md"
-              style={{
-                color: 'var(--text-h)',
-                background: rgba(c, 0.13),
-                border: `1px solid ${rgba(c, 0.4)}`,
-              }}
-            >
-              {Icon && <Icon size={15} style={{ color: c }} />}
-              {label}
+            <div key={label} className="flex flex-shrink-0 items-center">
+              <div
+                className="mx-1.5 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap backdrop-blur-md"
+                style={{
+                  color: 'var(--text-h)',
+                  background: rgba(c, 0.08),
+                  border: `1px solid ${rgba(c, 0.28)}`,
+                  boxShadow: `inset 0 1px 0 rgba(255,255,255,.06), 0 0 24px ${rgba(c, 0.08)}`,
+                }}
+              >
+                {Icon && <Icon size={15} style={{ color: c }} />}
+                {label}
+              </div>
+              <span aria-hidden="true" className="mx-2 text-[8px]" style={{ color: 'var(--accent-brd)' }}>
+                ✦
+              </span>
             </div>
           );
         })}

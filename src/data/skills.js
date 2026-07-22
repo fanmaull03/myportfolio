@@ -1,4 +1,5 @@
-export const palette = ['#3B82F6', '#8B5CF6', '#EC4899', '#22D3EE', '#FBBF24', '#22C55E'];
+// Electric palette — violet, hot pink, cyan, lime, sky blue, orange
+export const palette = ['#A78BFA', '#F472B6', '#22D3EE', '#A3E635', '#60A5FA', '#FB923C'];
 
 export const marqueeItems = [
   'React',
@@ -31,45 +32,45 @@ export const traits = [
 ];
 
 export const skillPills = [
-  { label: 'React.js', color: '#3B82F6' },
-  { label: 'FastAPI', color: '#8B5CF6' },
-  { label: 'PostgreSQL', color: '#EC4899' },
-  { label: 'EasyOCR', color: '#22D3EE' },
-  { label: 'Laravel', color: '#FBBF24' },
-  { label: 'Tailwind', color: '#22C55E' },
-  { label: 'OpenCV', color: '#3B82F6' },
-  { label: 'Streamlit', color: '#EC4899' },
+  { label: 'React.js', color: '#22D3EE' },
+  { label: 'FastAPI', color: '#A78BFA' },
+  { label: 'PostgreSQL', color: '#60A5FA' },
+  { label: 'EasyOCR', color: '#F472B6' },
+  { label: 'Laravel', color: '#FB923C' },
+  { label: 'Tailwind', color: '#22D3EE' },
+  { label: 'OpenCV', color: '#A3E635' },
+  { label: 'Streamlit', color: '#F472B6' },
 ];
 
 export const stats = [
-  { value: '7+', labelKey: 'stat0', color: '#3B82F6' },
-  { value: '15+', labelKey: 'stat1', color: '#8B5CF6' },
-  { value: '1', labelKey: 'stat2', color: '#EC4899' },
-  { value: '∞', labelKey: 'stat3', color: '#FBBF24' },
+  { value: '7+', labelKey: 'stat0', color: '#A78BFA' },
+  { value: '15+', labelKey: 'stat1', color: '#22D3EE' },
+  { value: '1', labelKey: 'stat2', color: '#F472B6' },
+  { value: '∞', labelKey: 'stat3', color: '#FB923C' },
 ];
 
 export const techCategories = [
   {
     titleKey: 'catFront',
-    accent: '#3B82F6',
+    accent: '#22D3EE',
     iconKey: 'frontend',
     items: ['React', 'Vue.js', 'Nuxt.js', 'Tailwind CSS', 'Figma'],
   },
   {
     titleKey: 'catBack',
-    accent: '#8B5CF6',
+    accent: '#A78BFA',
     iconKey: 'backend',
     items: ['FastAPI', 'Laravel', 'Node.js/Express', 'PostgreSQL', 'MySQL', 'Supabase'],
   },
   {
     titleKey: 'catAI',
-    accent: '#EC4899',
+    accent: '#F472B6',
     iconKey: 'ai',
     items: ['EasyOCR', 'OpenCV', 'RapidFuzz', 'ARIMA', 'Prophet', 'K-Means', 'CRISP-DM'],
   },
   {
     titleKey: 'catTools',
-    accent: '#22D3EE',
+    accent: '#A3E635',
     iconKey: 'tools',
     items: ['Streamlit', 'Git', 'Docker', 'cPanel', 'Ionic', 'Angular', 'Capacitor'],
   },

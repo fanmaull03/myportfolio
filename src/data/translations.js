@@ -8,7 +8,7 @@ export const translations = {
     location: 'Purwokerto, ID',
     rotPrefix: 'Saya seorang',
     words: ['Fullstack Developer', 'AI/ML Enthusiast', 'AI Assisted Development'],
-    name1: 'MUHAMAD IFAN',
+    name1: 'MUHAMMAD IFAN',
     name2: 'SIDIQ MAULANA',
     heroDesc:
       'Mengubah ide menjadi website yang responsif dan ramah pengguna — satu proyek dalam satu waktu.',
@@ -43,6 +43,7 @@ export const translations = {
     worksLoading: 'Memuat proyek...',
     worksError: 'Gagal memuat proyek. Coba muat ulang halaman.',
     worksEmpty: 'Belum ada proyek di kategori ini.',
+    viewAllWorks: 'Lihat Semua Karya',
     ebCert: '04 — SERTIFIKASI',
     tCert: 'Sertifikasi',
     fCertAll: 'Semua',
@@ -67,7 +68,7 @@ export const translations = {
     location: 'Purwokerto, ID',
     rotPrefix: "I'm a",
     words: ['Fullstack Developer', 'AI/ML Enthusiast', 'AI Assisted Development'],
-    name1: 'MUHAMAD IFAN',
+    name1: 'MUHAMMAD IFAN',
     name2: 'SIDIQ MAULANA',
     heroDesc:
       'Turning ideas into responsive and user-friendly websites, one project at a time.',
@@ -102,6 +103,7 @@ export const translations = {
     worksLoading: 'Loading projects...',
     worksError: 'Failed to load projects. Try reloading the page.',
     worksEmpty: 'No projects in this category yet.',
+    viewAllWorks: 'View All Works',
     ebCert: '04 — CERTIFICATION',
     tCert: 'Certification',
     fCertAll: 'All',

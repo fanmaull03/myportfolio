@@ -1,16 +1,62 @@
-# React + Vite
+# MISM Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Portofolio personal Muhammad Ifan Sidiq Maulana (MISM / IVANKA) — Fullstack Developer & AI/ML Enthusiast. Dibangun dengan React + Vite, menampilkan profil, tech stack, karya/proyek, dan sertifikasi secara dinamis.
 
-Currently, two official plugins are available:
+## Fitur
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Multi-page** dengan React Router — Home dan halaman Works terpisah
+- **Dark/Light mode** melalui `ThemeContext`
+- **Dwibahasa (ID/EN)** melalui `LangContext`
+- **Data dinamis** untuk proyek & sertifikasi yang diambil dari Supabase
+- **Animasi interaktif** dengan Framer Motion (blobs, custom cursor, scroll progress, marquee, dsb.)
+- Desain responsif dengan Tailwind CSS
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- React 19 + Vite
+- Tailwind CSS 4
+- Framer Motion
+- React Router
+- Supabase (data proyek & sertifikasi)
+- Oxlint
 
-## Expanding the Oxlint configuration
+## Menjalankan Secara Lokal
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+```
+
+Buat file `.env` di root project dan isi kredensial Supabase:
+
+```
+VITE_SUPABASE_URL=your-supabase-url
+VITE_SUPABASE_ANON_KEY=your-supabase-anon-key
+```
+
+## Script
+
+| Perintah          | Keterangan                    |
+| ------------------ | ------------------------------ |
+| `npm run dev`      | Menjalankan dev server         |
+| `npm run build`    | Build untuk production         |
+| `npm run preview`  | Preview hasil build            |
+| `npm run lint`     | Menjalankan Oxlint             |
+
+## Struktur Proyek
+
+```
+src/
+├── components/   # Komponen UI (Hero, About, Navbar, dsb.)
+├── pages/        # Halaman (HomePage, WorksPage)
+├── context/      # Theme & Language context
+├── hooks/        # Custom hooks
+├── data/         # Data statis (skills, social, translations)
+└── lib/          # Supabase client & helper lainnya
+```
+
+## Kontak
+
+- GitHub: [@fanmaull03](https://github.com/fanmaull03)
+- LinkedIn: [muhammadifan-m](https://www.linkedin.com/in/muhammadifan-m)
+- Email: ifanmaul03@gmail.com

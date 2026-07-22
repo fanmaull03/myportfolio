@@ -1,96 +1,132 @@
 import { motion } from 'framer-motion';
+import { ArrowUpRight } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { social } from '../data/social';
 import Magnetic from './Magnetic';
-
-const CONTACT_BLOBS = [
-  { top: '-30%', left: '10%', width: '50%', color: '#8B5CF6', duration: '18s', delay: '0s' },
-  { top: '-10%', right: '5%', width: '45%', color: '#EC4899', duration: '22s', delay: '-6s' },
-  { bottom: '-40%', left: '35%', width: '45%', color: '#22D3EE', duration: '20s', delay: '-3s' },
-];
 
 export default function Contact() {
   const { t } = useLang();
 
   return (
-    <motion.section
-      id="contact"
-      initial={{ opacity: 0, y: 40 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.12 }}
-      transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
-      className="glass relative z-[2] mx-4 my-[30px] overflow-hidden rounded-[32px] px-6 text-center"
-      style={{ padding: 'clamp(50px,9vw,110px) 24px' }}
-    >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 opacity-60">
-        {CONTACT_BLOBS.map((b, i) => (
-          <div
-            key={i}
-            className="animate-blobfloat absolute rounded-full"
-            style={{
-              top: b.top,
-              left: b.left,
-              right: b.right,
-              bottom: b.bottom,
-              width: b.width,
-              height: '120%',
-              filter: 'blur(70px)',
-              background: `radial-gradient(circle, ${b.color}, transparent 70%)`,
-              animationDuration: b.duration,
-              animationDelay: b.delay,
-            }}
-          />
-        ))}
-      </div>
-
-      <h2
-        className="mx-auto font-heading font-bold"
+    <section id="contact" className="relative z-[2] overflow-hidden py-[110px] text-center">
+      {/* ornament: huge rotating gold orbit behind the type */}
+      <div
+        aria-hidden="true"
+        className="animate-spin-slow pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
-          fontSize: 'clamp(32px,6vw,68px)',
-          lineHeight: 1.05,
-          letterSpacing: '-2px',
-          color: 'var(--text-h)',
-          maxWidth: 820,
+          width: 'min(780px,120vw)',
+          height: 'min(780px,120vw)',
+          border: '1px dashed rgba(167,139,250,.22)',
         }}
-      >
-        {t.contactHead}
-      </h2>
-      <p
-        className="mx-auto mt-[22px] max-w-[520px] text-base leading-[1.7]"
-        style={{ color: 'var(--text-b)' }}
-      >
-        {t.contactDesc}
-      </p>
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px]"
+        style={{
+          width: 'min(560px,90vw)',
+          height: 'min(560px,90vw)',
+          background:
+            'radial-gradient(circle, rgba(139,92,246,.18), rgba(236,72,153,.12) 55%, transparent 75%)',
+        }}
+      />
 
-      <Magnetic
-        data-cursor-hover
-        href={`mailto:${social.email}`}
-        className="mt-[30px] mb-2 inline-block border-b-2 border-pink-500 pb-1 font-heading font-semibold"
-        style={{ fontSize: 'clamp(20px,3.5vw,34px)', color: 'var(--text-h)' }}
-      >
-        {social.email}
-      </Magnetic>
+      <div className="relative mx-auto max-w-[900px] px-6">
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.7 }}
+          className="mx-auto mb-6 flex items-center justify-center gap-3 font-mono text-[12px] tracking-[3px] uppercase"
+          style={{ color: 'var(--accent)' }}
+        >
+          <span aria-hidden="true" className="inline-block h-px w-9" style={{ background: 'var(--accent-brd)' }} />
+          {t.navContact}
+          <span aria-hidden="true" className="inline-block h-px w-9" style={{ background: 'var(--accent-brd)' }} />
+        </motion.div>
 
-      <div className="mt-8 flex flex-wrap justify-center gap-3.5">
-        <Magnetic
-          data-cursor-hover
-          href={social.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="glass rounded-2xl px-6 py-[13px] text-sm font-semibold"
-          style={{ color: 'var(--text-h)' }}
+        <motion.h2
+          initial={{ opacity: 0, y: 30 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.4 }}
+          transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+          className="font-heading font-bold"
+          style={{
+            fontSize: 'clamp(36px,6.5vw,76px)',
+            lineHeight: 1.04,
+            letterSpacing: '-2px',
+            color: 'var(--text-h)',
+          }}
         >
-          GitHub
-        </Magnetic>
-        <Magnetic
-          data-cursor-hover
-          href="#"
-          className="rounded-2xl px-6 py-[13px] text-sm font-semibold text-white shadow-[0_8px_24px_rgba(99,102,241,.35)]"
-          style={{ background: 'linear-gradient(120deg,#3B82F6,#8B5CF6)' }}
+          {t.contactHead}
+        </motion.h2>
+
+        <motion.p
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.15 }}
+          className="mx-auto mt-6 max-w-[520px] text-base leading-[1.7]"
+          style={{ color: 'var(--text-b)' }}
         >
-          {t.cta3}
-        </Magnetic>
+          {t.contactDesc}
+        </motion.p>
+
+        {/* the email IS the centerpiece */}
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.25, ease: [0.2, 0.7, 0.2, 1] }}
+          className="mt-12"
+        >
+          <Magnetic
+            data-cursor-hover
+            href={`mailto:${social.email}`}
+            className="font-alt group inline-flex items-baseline gap-3"
+            style={{ fontSize: 'clamp(26px,5vw,58px)', color: 'var(--text-h)' }}
+          >
+            <span className="text-gradient font-bold">{social.email}</span>
+            <ArrowUpRight
+              className="self-center transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              size={28}
+              style={{ color: 'var(--accent)' }}
+            />
+          </Magnetic>
+          <div className="glow-hairline mx-auto mt-5 max-w-[560px]" />
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.8, delay: 0.4 }}
+          className="mt-10 flex flex-wrap justify-center gap-3.5"
+        >
+          <Magnetic
+            data-cursor-hover
+            href={social.github}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass sheen rounded-2xl px-6 py-[13px] text-sm font-semibold"
+            style={{ color: 'var(--text-h)' }}
+          >
+            GitHub
+          </Magnetic>
+          <Magnetic
+            data-cursor-hover
+            href={social.linkedin}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="glass sheen rounded-2xl px-6 py-[13px] text-sm font-semibold"
+            style={{ color: 'var(--text-h)' }}
+          >
+            LinkedIn
+          </Magnetic>
+          <Magnetic data-cursor-hover href="#" className="btn-pop sheen rounded-2xl px-6 py-[13px] text-sm font-semibold">
+            {t.cta3}
+          </Magnetic>
+        </motion.div>
       </div>
-    </motion.section>
+    </section>
   );
 }
