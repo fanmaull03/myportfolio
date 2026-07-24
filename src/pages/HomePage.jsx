@@ -17,7 +17,7 @@ export default function HomePage() {
       <Marquee items={marqueeItems} showIcons speed={45} direction="right" />
       <ToolsTech />
       <SelectedWorks limit={4} />
-      <Certifications />
+      <Certifications limit={4} />
       <Contact />
     </>
   );

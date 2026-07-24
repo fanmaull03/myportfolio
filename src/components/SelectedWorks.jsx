@@ -101,6 +101,13 @@ export default function SelectedWorks({ limit, standalone = false }) {
     [projects, filter]
   );
 
+  // Only offer filters that would actually return something, so an empty
+  // category doesn't show a dead chip.
+  const availableFilters = useMemo(
+    () => worksFilters.filter((f) => f.key === 'all' || projects.some((p) => p.cats.includes(f.key))),
+    [projects]
+  );
+
   const displayed = limit ? filtered.slice(0, limit) : filtered;
 
   return (
@@ -112,7 +119,7 @@ export default function SelectedWorks({ limit, standalone = false }) {
 
       {!limit && (
         <div className="mb-[36px] flex flex-wrap gap-2.5">
-          {worksFilters.map((f) => {
+          {availableFilters.map((f) => {
             const active = filter === f.key;
             return (
               <button

@@ -100,9 +100,9 @@ export default function Navbar() {
             {lang === 'id' ? <FlagID size={20} /> : <FlagUS size={20} />}
           </button>
           <Magnetic
-            as="button"
             data-cursor-hover
-            className="btn-pop sheen hidden h-[38px] cursor-pointer rounded-xl px-[18px] text-sm font-semibold min-[861px]:block"
+            href={`mailto:${social.email}`}
+            className="btn-pop sheen hidden h-[38px] cursor-pointer rounded-xl px-[18px] text-sm leading-[38px] font-semibold min-[861px]:block"
           >
             {t.hireMe}
           </Magnetic>

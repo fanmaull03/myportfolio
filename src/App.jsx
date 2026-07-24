@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { ThemeProvider } from './context/ThemeContext';
 import { LangProvider } from './context/LangContext';
 import LoadingScreen from './components/LoadingScreen';
@@ -10,6 +10,7 @@ import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
 import WorksPage from './pages/WorksPage';
+import CertificationsPage from './pages/CertificationsPage';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -35,6 +36,10 @@ function App() {
               <Routes>
                 <Route path="/" element={<HomePage />} />
                 <Route path="/works" element={<WorksPage />} />
+                <Route path="/certifications" element={<CertificationsPage />} />
+                {/* Unknown URLs (typos, stale links) fall back to home
+                    instead of rendering an empty page. */}
+                <Route path="*" element={<Navigate to="/" replace />} />
               </Routes>
             </main>
             <Footer />

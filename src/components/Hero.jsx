@@ -3,6 +3,7 @@ import { ArrowDown, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLang } from '../context/LangContext';
 import { stats } from '../data/skills';
+import { social } from '../data/social';
 import { useCountUp } from '../hooks/useCountUp';
 import Magnetic from './Magnetic';
 
@@ -166,7 +167,8 @@ export default function Hero() {
             </Magnetic>
             <Magnetic
               data-cursor-hover
-              href="#"
+              href={social.cv}
+              download
               className="glass sheen rounded-2xl px-[22px] py-3.5 text-sm font-semibold"
               style={{ color: 'var(--accent)', border: '1px solid var(--accent-brd)' }}
             >

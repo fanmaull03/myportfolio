@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Award, X } from 'lucide-react';
+import { Award, ExternalLink, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLang } from '../context/LangContext';
@@ -8,7 +8,7 @@ import { rgba } from '../lib/color';
 // Portal-rendered for the same reason as ProjectModal: it must escape the
 // transformed whileInView ancestor to stay truly viewport-fixed.
 export default function CertModal({ cert, onClose }) {
-  const { lang } = useLang();
+  const { t, lang } = useLang();
   const [imgOk, setImgOk] = useState(true);
 
   useEffect(() => {
@@ -115,6 +115,18 @@ export default function CertModal({ cert, onClose }) {
                 <p className="mt-4 text-sm leading-[1.7]" style={{ color: 'var(--text-b)' }}>
                   {cert.desc[lang]}
                 </p>
+              )}
+
+              {cert.driveUrl && (
+                <a
+                  data-cursor-hover
+                  href={cert.driveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn-pop sheen mt-5 inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold"
+                >
+                  <ExternalLink size={15} /> {t.viewCertificate}
+                </a>
               )}
             </div>
           </motion.div>

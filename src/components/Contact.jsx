@@ -122,7 +122,12 @@ export default function Contact() {
           >
             LinkedIn
           </Magnetic>
-          <Magnetic data-cursor-hover href="#" className="btn-pop sheen rounded-2xl px-6 py-[13px] text-sm font-semibold">
+          <Magnetic
+            data-cursor-hover
+            href={social.cv}
+            download
+            className="btn-pop sheen rounded-2xl px-6 py-[13px] text-sm font-semibold"
+          >
             {t.cta3}
           </Magnetic>
         </motion.div>
