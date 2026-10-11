@@ -9,27 +9,6 @@ export default function Contact() {
 
   return (
     <section id="contact" className="relative z-[2] overflow-hidden py-[110px] text-center">
-      {/* ornament: huge rotating gold orbit behind the type */}
-      <div
-        aria-hidden="true"
-        className="animate-spin-slow pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full"
-        style={{
-          width: 'min(780px,120vw)',
-          height: 'min(780px,120vw)',
-          border: '1px dashed rgba(167,139,250,.22)',
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[90px]"
-        style={{
-          width: 'min(560px,90vw)',
-          height: 'min(560px,90vw)',
-          background:
-            'radial-gradient(circle, rgba(139,92,246,.18), rgba(236,72,153,.12) 55%, transparent 75%)',
-        }}
-      />
-
       <div className="relative mx-auto max-w-[900px] px-6">
         <motion.div
           initial={{ opacity: 0 }}
@@ -85,7 +64,7 @@ export default function Contact() {
             className="font-alt group inline-flex items-baseline gap-3"
             style={{ fontSize: 'clamp(26px,5vw,58px)', color: 'var(--text-h)' }}
           >
-            <span className="text-gradient font-bold">{social.email}</span>
+            <span className="font-bold" style={{ color: 'var(--accent)' }}>{social.email}</span>
             <ArrowUpRight
               className="self-center transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
               size={28}

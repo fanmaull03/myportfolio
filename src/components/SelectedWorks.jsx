@@ -1,91 +1,155 @@
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { useProjects } from '../hooks/usePortfolioData';
 import { worksFilters } from '../data/skills';
-import { rgba } from '../lib/color';
 import { categoryIconFor } from '../lib/projectIcons';
 import ProjectModal from './ProjectModal';
 import SectionHeader from './SectionHeader';
 
-function ProjectRow({ p, index, onOpen, lang }) {
-  const Icon = categoryIconFor(p.cats);
+function ProjectCard({ p, onOpen, lang }) {
+  const { t } = useLang();
+  const [imageIndex, setImageIndex] = useState(0);
+  const images = p.images?.filter((src) => typeof src === 'string' && src.trim()) ?? [];
+  const image = images[imageIndex];
+  const Icon = categoryIconFor(p.cats ?? []);
 
   return (
-    <motion.div
+    <motion.button
+      type="button"
       layout
-      data-cursor-hover
+      aria-label={p.title}
       initial={{ opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: -12 }}
       viewport={{ once: true, amount: 0.25 }}
       transition={{ duration: 0.55, ease: [0.2, 0.7, 0.2, 1] }}
       onClick={() => onOpen(p)}
-      className="group relative cursor-pointer overflow-hidden"
-      style={{ borderBottom: '1px solid var(--glass-brd)' }}
+      className="group relative block h-[340px] w-full min-w-0 overflow-hidden rounded-[16px] border border-[var(--glass-brd)] bg-[var(--glass)] text-left transition-colors hover:border-[var(--accent)] min-[861px]:h-[320px]"
     >
-      {/* accent wash that fades in on hover */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
-        style={{ background: `radial-gradient(ellipse 60% 120% at 12% 50%, ${rgba(p.accent, 0.12)}, transparent 70%)` }}
-      />
-      {/* accent hairline that draws along the bottom on hover */}
-      <span
-        aria-hidden="true"
-        className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 transition-transform duration-500 ease-out group-hover:scale-x-100"
-        style={{ background: `linear-gradient(90deg, ${p.accent}, transparent)`, boxShadow: `0 0 12px ${p.accent}` }}
-      />
-
-      <div className="relative grid items-center gap-x-6 gap-y-3 py-8 min-[861px]:[grid-template-columns:64px_1fr_auto]">
-        <span
-          className="hidden font-mono text-[15px] transition-colors min-[861px]:block"
-          style={{ color: 'var(--text-dim)' }}
-        >
-          {String(index + 1).padStart(2, '0')}
+      {image ? (
+        <img
+          key={image}
+          src={image}
+          alt={`${lang === 'id' ? 'Pratinjau' : 'Preview'} ${p.title}`}
+          loading="lazy"
+          decoding="async"
+          width={1536}
+          height={1024}
+          onError={() => setImageIndex((i) => i + 1)}
+          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+      ) : (
+        <span className="absolute inset-x-6 top-[52px] flex h-24 flex-col items-center justify-center gap-2 text-center">
+          <Icon size={36} aria-hidden="true" style={{ color: 'var(--accent)' }} />
+          <span className="line-clamp-2 font-heading text-base font-semibold" style={{ color: 'var(--text-h)' }}>
+            {p.title}
+          </span>
         </span>
+      )}
 
-        <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-3">
+      <span className="absolute inset-x-5 top-5 flex flex-wrap gap-2">
+        {p.cats?.map((cat) => {
+          const category = worksFilters.find((f) => f.key === cat);
+          return category ? (
             <span
-              className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-xl"
-              style={{ background: rgba(p.accent, 0.1), border: `1px solid ${rgba(p.accent, 0.3)}` }}
+              key={cat}
+              className="rounded-full border px-2.5 py-1 text-[11px] font-medium"
+              style={{ background: 'var(--image-label-bg)', color: 'var(--image-label-text)', borderColor: 'var(--glass-brd)' }}
             >
-              <Icon size={15} style={{ color: p.accent }} />
+              {t[category.labelKey]}
             </span>
-            <h3
-              className="font-heading font-bold tracking-[-0.5px] transition-transform duration-400 group-hover:translate-x-1.5"
-              style={{ fontSize: 'clamp(22px,3vw,34px)', color: 'var(--text-h)' }}
-            >
-              {p.title}
-            </h3>
-          </div>
+          ) : null;
+        })}
+      </span>
 
-          <p
-            className="mt-2 line-clamp-2 max-w-[640px] text-[14px] leading-[1.6]"
-            style={{ color: 'var(--text-b)' }}
-          >
-            {p.desc[lang]}
-          </p>
-
-          <div className="mt-2.5 font-mono text-[11.5px] tracking-[0.5px]" style={{ color: 'var(--text-dim)' }}>
-            {p.tech.slice(0, 5).join('  /  ')}
-          </div>
-        </div>
-
-        <span
-          className="hidden h-[52px] w-[52px] items-center justify-center rounded-full transition-all duration-400 group-hover:rotate-45 min-[861px]:flex"
-          style={{
-            border: '1px solid var(--accent-brd)',
-            color: 'var(--accent)',
-          }}
-        >
-          <ArrowUpRight size={18} />
+      <span
+        className="absolute inset-x-0 bottom-0 block px-5 pb-5 pt-12"
+        style={{ color: 'var(--image-label-text)', background: 'linear-gradient(to top, rgba(11,17,32,.98), rgba(11,17,32,.9) 70%, transparent)' }}
+      >
+        <span className="block font-heading text-[22px] leading-snug font-bold tracking-[-0.5px]">
+          {p.title}
         </span>
-      </div>
-    </motion.div>
+        <span className="mt-2 line-clamp-2 text-[14px] leading-[1.6] opacity-95">
+          {p.desc[lang]}
+        </span>
+        <span className="mt-2.5 block font-mono text-[11.5px] leading-[1.5] tracking-[0.5px] opacity-85">
+          {p.tech.slice(0, 5).join('  /  ')}
+        </span>
+      </span>
+    </motion.button>
+  );
+}
+
+function EditorialProjectCard({ p, onOpen, lang }) {
+  const { t } = useLang();
+  const reducedMotion = useReducedMotion();
+  const [imageIndex, setImageIndex] = useState(0);
+  const images = p.images?.filter((src) => typeof src === 'string' && src.trim()) ?? [];
+  const image = images[imageIndex];
+  const Icon = categoryIconFor(p.cats ?? []);
+
+  return (
+    <motion.button
+      type="button"
+      aria-label={p.title}
+      initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: reducedMotion ? 0 : 0.22, ease: 'easeOut' }}
+      onClick={() => onOpen(p)}
+      className="editorial-project"
+    >
+      <span className="editorial-preview">
+        {image ? (
+          <img
+            key={image}
+            src={image}
+            alt={`${lang === 'id' ? 'Pratinjau' : 'Preview'} ${p.title}`}
+            loading="lazy"
+            decoding="async"
+            width={1536}
+            height={960}
+            onError={() => setImageIndex((i) => i + 1)}
+          />
+        ) : (
+          <span className="editorial-placeholder">
+            <Icon size={40} aria-hidden="true" style={{ color: 'var(--accent)' }} />
+            <span className="font-heading text-lg font-semibold">{p.title}</span>
+          </span>
+        )}
+        <span className="absolute inset-x-4 top-4 flex flex-wrap gap-2">
+          {p.cats?.map((cat) => {
+            const category = worksFilters.find((f) => f.key === cat);
+            return category ? (
+              <span
+                key={cat}
+                className="rounded-full border px-2.5 py-1 text-[11px] font-medium"
+                style={{ background: 'var(--image-label-bg)', color: 'var(--image-label-text)', borderColor: 'var(--glass-brd)' }}
+              >
+                {t[category.labelKey]}
+              </span>
+            ) : null;
+          })}
+        </span>
+      </span>
+      <span className="editorial-info">
+        <span className="flex items-start justify-between gap-4">
+          <span className="font-heading text-[22px] leading-snug font-bold tracking-[-0.5px]">
+            {p.title}
+          </span>
+          <ArrowUpRight size={20} aria-hidden="true" className="mt-1 shrink-0" style={{ color: '#93C5FD' }} />
+        </span>
+        <span className="mt-2 line-clamp-2 text-[14px] leading-[1.6]" style={{ color: '#E2E8F0' }}>
+          {p.desc[lang]}
+        </span>
+        <span className="mt-3 block font-mono text-[11.5px] leading-[1.6] tracking-[0.5px]" style={{ color: '#CBD5E1' }}>
+          {p.tech.slice(0, 5).join('  /  ')}
+        </span>
+      </span>
+    </motion.button>
   );
 }
 
@@ -153,10 +217,16 @@ export default function SelectedWorks({ limit, standalone = false }) {
           {t.worksEmpty}
         </div>
       ) : (
-        <div style={{ borderTop: '1px solid var(--glass-brd)' }}>
+        <div className={standalone ? 'grid grid-cols-1 gap-5 min-[861px]:grid-cols-2' : 'editorial-project-grid'}>
           <AnimatePresence mode="popLayout">
-            {displayed.map((p, i) => (
-              <ProjectRow key={p.title} p={p} index={i} lang={lang} onOpen={setSelected} />
+            {displayed.map((p) => (
+              standalone ? (
+                <ProjectCard key={p.title} p={p} lang={lang} onOpen={setSelected} />
+              ) : (
+                <div key={p.title} className="editorial-project-slot">
+                  <EditorialProjectCard p={p} lang={lang} onOpen={setSelected} />
+                </div>
+              )
             ))}
           </AnimatePresence>
         </div>

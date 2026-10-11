@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, User } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLang } from '../context/LangContext';
@@ -7,9 +7,9 @@ import { social } from '../data/social';
 import { useCountUp } from '../hooks/useCountUp';
 import Magnetic from './Magnetic';
 
-// One corner bracket of the gold photo frame.
+// One corner bracket of the photo frame.
 function Corner({ pos }) {
-  const base = { position: 'absolute', width: 26, height: 26, borderColor: 'var(--accent)', borderStyle: 'solid' };
+  const base = { position: 'absolute', width: 26, height: 26, borderColor: 'var(--glass-brd)', borderStyle: 'solid' };
   const styles = {
     tl: { top: 14, left: 14, borderWidth: '1.5px 0 0 1.5px' },
     tr: { top: 14, right: 14, borderWidth: '1.5px 1.5px 0 0' },
@@ -30,7 +30,7 @@ function Stat({ s, index, label }) {
         <span
           aria-hidden="true"
           className="absolute left-0 top-1/2 hidden h-10 w-px -translate-y-1/2 min-[861px]:block"
-          style={{ background: 'var(--glass-brd)' }}
+          style={{ background: 'var(--line)' }}
         />
       )}
       <div
@@ -51,22 +51,16 @@ export default function Hero() {
   const { t, lang } = useLang();
   const [wordIdx, setWordIdx] = useState(0);
   const [imgOk, setImgOk] = useState(true);
-  const [glitching, setGlitching] = useState(false);
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     setWordIdx(0);
   }, [lang]);
 
   useEffect(() => {
-    const id = setInterval(() => setWordIdx((i) => (i + 1) % t.words.length), 2400);
+    const id = setInterval(() => setWordIdx((i) => (i + 1) % t.words.length), 3000);
     return () => clearInterval(id);
   }, [t.words.length]);
-
-  useEffect(() => {
-    setGlitching(true);
-    const id = setTimeout(() => setGlitching(false), 400);
-    return () => clearTimeout(id);
-  }, [wordIdx]);
 
   return (
     <section className="relative z-[2] mx-auto flex min-h-screen max-w-[1180px] flex-col justify-center px-6 pt-[150px] pb-10">
@@ -80,7 +74,7 @@ export default function Hero() {
             style={{ color: 'var(--text-b)' }}
           >
             <span className="inline-flex items-center gap-2">
-              <span className="animate-greenpulse h-[8px] w-[8px] rounded-full bg-emerald-400" />
+              <span className="h-[8px] w-[8px] rounded-full bg-emerald-400" />
               {t.status}
             </span>
             <span className="h-3.5 w-px" style={{ background: 'var(--accent-brd)' }} />
@@ -125,13 +119,25 @@ export default function Hero() {
             <span className="font-alt" style={{ color: 'var(--text-b)' }}>
               {t.rotPrefix}
             </span>
-            <span
-              data-text={t.words[wordIdx]}
-              className={`glitch font-alt whitespace-nowrap ${glitching ? 'is-glitching' : ''}`}
+            <motion.span
+              layout={reducedMotion ? false : 'size'}
+              transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
+              className="inline-block font-alt whitespace-nowrap"
               style={{ color: 'var(--accent)' }}
             >
-              {t.words[wordIdx]}
-            </span>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={`${lang}-${wordIdx}`}
+                  className="inline-block"
+                  initial={reducedMotion ? false : { opacity: 0, y: 7, filter: 'blur(3px)' }}
+                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -7, filter: 'blur(3px)' }}
+                  transition={{ duration: reducedMotion ? 0.01 : 0.32, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  {t.words[wordIdx]}
+                </motion.span>
+              </AnimatePresence>
+            </motion.span>
           </motion.div>
 
           <motion.p
@@ -179,51 +185,23 @@ export default function Hero() {
 
         {/* framed portrait card */}
         <motion.div
-          initial={{ opacity: 0, y: 30, rotate: 2 }}
-          animate={{ opacity: 1, y: 0, rotate: 0 }}
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
           className="glass relative order-first mx-auto w-full max-w-[400px] overflow-hidden rounded-[28px] min-[861px]:order-none"
           style={{ aspectRatio: '4/4.7' }}
         >
-          {/* inner atmosphere */}
-          <div
-            aria-hidden="true"
-            className="absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 90% 60% at 50% 100%, rgba(139,92,246,.24), transparent 65%), radial-gradient(ellipse 70% 50% at 80% 0%, rgba(236,72,153,.18), transparent 60%), radial-gradient(ellipse 60% 40% at 10% 20%, rgba(34,211,238,.12), transparent 60%)',
-            }}
-          />
-          {/* slow sheen drifting across the glass */}
-          <motion.div
-            aria-hidden="true"
-            className="absolute inset-y-0 w-1/3 -skew-x-12"
-            style={{ background: 'linear-gradient(100deg, transparent, rgba(255,255,255,.07), transparent)' }}
-            animate={{ x: ['-140%', '420%'] }}
-            transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut', repeatDelay: 2.5 }}
-          />
-
           {imgOk ? (
             <>
-              {/* glowing pedestal behind the lower body so the crop melts into light */}
-              <div
-                aria-hidden="true"
-                className="absolute inset-x-0 bottom-0 h-[46%]"
-                style={{
-                  background:
-                    'radial-gradient(ellipse 85% 70% at 50% 100%, rgba(139,92,246,.4), rgba(236,72,153,.16) 55%, transparent 78%)',
-                  filter: 'blur(6px)',
-                }}
-              />
               <img
                 src="/ifan.png"
                 alt="Muhammad Ifan Sidiq Maulana"
                 onError={() => setImgOk(false)}
                 className="absolute bottom-0 left-1/2 h-[94%] w-auto -translate-x-1/2 object-contain"
                 style={{
-                  filter: 'drop-shadow(0 20px 40px rgba(0,0,0,.5))',
-                  WebkitMaskImage: 'linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%)',
-                  maskImage: 'linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%)',
+                  filter: 'drop-shadow(0 12px 24px rgba(0,0,0,.18))',
+                  WebkitMaskImage: 'var(--portrait-mask, linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%))',
+                  maskImage: 'var(--portrait-mask, linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%))',
                 }}
               />
             </>
@@ -241,16 +219,16 @@ export default function Hero() {
           {/* meta strip inside the frame */}
           <div className="absolute inset-x-5 bottom-4 z-[2] flex items-center justify-between">
             <span
-              className="glass-deep rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
+              className="glass-deep glass-image-label rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
               style={{ color: 'var(--text-h)' }}
             >
               {t.sticker}
             </span>
             <span
-              className="glass-deep flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
+              className="glass-deep glass-image-label flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
               style={{ color: 'var(--accent)' }}
             >
-              <span className="animate-greenpulse h-2 w-2 rounded-full bg-emerald-400" />
+              <span className="h-2 w-2 rounded-full bg-emerald-400" />
               Fullstack Dev
             </span>
           </div>
@@ -280,7 +258,7 @@ export default function Hero() {
         style={{ color: 'var(--text-dim)' }}
       >
         scroll
-        <motion.span animate={{ y: [0, 6, 0] }} transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}>
+        <motion.span>
           <ArrowDown size={14} style={{ color: 'var(--accent)' }} />
         </motion.span>
       </motion.a>

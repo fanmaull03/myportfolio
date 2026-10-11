@@ -18,7 +18,7 @@ function Logo() {
       <span aria-hidden="true" className="text-[9px]" style={{ color: 'var(--accent)' }}>
         ✦
       </span>
-      <span className="font-alt text-[15px] tracking-[3px]" style={{ color: 'var(--accent)' }}>
+      <span className="font-alt text-[15px] tracking-[3px]" style={{ color: 'var(--text-h)' }}>
         Ivanka
       </span>
     </Link>
@@ -53,13 +53,13 @@ export default function Navbar() {
           scale: scrolled ? 0.97 : 1,
         }}
         transition={{ duration: 0.35, ease: 'easeOut' }}
-        className="glass-deep fixed left-1/2 z-[200] flex -translate-x-1/2 items-center justify-between rounded-[20px]"
+        className={`glass-deep glass-navbar ${scrolled ? 'glass-navbar-scrolled' : ''} fixed left-1/2 z-[200] flex -translate-x-1/2 items-center justify-between rounded-[20px]`}
         style={{ width: 'min(1180px,92vw)' }}
       >
         <span
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-6 bottom-0 h-px"
-          style={{ background: 'linear-gradient(90deg, transparent, var(--accent-brd), transparent)' }}
+          style={{ background: 'var(--glass-brd)' }}
         />
 
         <Logo />
@@ -87,7 +87,7 @@ export default function Navbar() {
             onClick={toggleTheme}
             aria-label="Toggle theme"
             className="glass flex h-[38px] w-[38px] items-center justify-center rounded-xl transition-transform hover:scale-105"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--text-b)' }}
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
@@ -126,7 +126,7 @@ export default function Navbar() {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[400] flex flex-col px-8 pt-6 pb-10 backdrop-blur-2xl"
+            className="fixed inset-0 z-[400] flex flex-col px-8 pt-6 pb-10"
             style={{ background: 'var(--card-solid)' }}
           >
             <div className="flex items-center justify-between">

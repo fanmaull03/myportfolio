@@ -5,7 +5,6 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLang } from '../context/LangContext';
 import { categoryIconFor } from '../lib/projectIcons';
-import { rgba } from '../lib/color';
 
 // Rendered via a portal so this fixed overlay always covers the true
 // viewport, even though it's mounted inside a Framer Motion section
@@ -42,7 +41,7 @@ export default function ProjectModal({ project, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 20 }}
@@ -50,25 +49,20 @@ export default function ProjectModal({ project, onClose }) {
             exit={{ opacity: 0, scale: 0.94, y: 20 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-[26px]"
-            style={{
-              background: 'var(--card-solid)',
-              border: '1px solid var(--glass-brd)',
-              boxShadow: `inset 0 1px 0 var(--glass-hi), 0 30px 80px rgba(0,0,0,.55), 0 0 70px ${rgba(project.accent, 0.14)}`,
-            }}
+            className="glass-deep glass-modal relative max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-[16px]"
           >
-            {/* holographic hairline along the top edge */}
+            {/* accent hairline along the top edge */}
             <span
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-[2px]"
-              style={{ background: 'linear-gradient(90deg, #22d3ee, #a855f7, #f472b6)' }}
+              style={{ background: 'var(--accent)' }}
             />
 
             <div
               className="relative p-6"
               style={{
-                background: `linear-gradient(135deg, ${rgba(project.accent, 0.16)}, transparent 70%)`,
-                borderBottom: `1px solid ${rgba(project.accent, 0.16)}`,
+                background: 'var(--accent-bg)',
+                borderBottom: '1px solid var(--glass-brd)',
               }}
             >
               <button
@@ -85,12 +79,11 @@ export default function ProjectModal({ project, onClose }) {
                 <div
                   className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl"
                   style={{
-                    background: rgba(project.accent, 0.12),
-                    border: `1px solid ${rgba(project.accent, 0.35)}`,
-                    boxShadow: `0 0 20px ${rgba(project.accent, 0.25)}`,
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--glass-brd)',
                   }}
                 >
-                  {Icon && <Icon size={20} style={{ color: project.accent }} />}
+                  {Icon && <Icon size={20} style={{ color: 'var(--text-b)' }} />}
                 </div>
                 <h2
                   className="font-heading text-2xl leading-tight font-bold"
@@ -107,8 +100,8 @@ export default function ProjectModal({ project, onClose }) {
                     className="rounded-lg px-2.5 py-[5px] font-mono text-[11.5px]"
                     style={{
                       color: 'var(--text-h)',
-                      background: rgba(project.accent, 0.09),
-                      border: `1px solid ${rgba(project.accent, 0.28)}`,
+                      background: 'var(--accent-bg)',
+                      border: '1px solid var(--glass-brd)',
                     }}
                   >
                     {tc}
@@ -123,8 +116,8 @@ export default function ProjectModal({ project, onClose }) {
                   <div
                     className="relative h-[360px] w-full overflow-hidden rounded-2xl"
                     style={{
-                      border: `1px solid ${rgba(project.accent, 0.22)}`,
-                      background: `linear-gradient(140deg, ${rgba(project.accent, 0.14)}, ${rgba(project.accent, 0.03)})`,
+                      border: '1px solid var(--glass-brd)',
+                      background: 'var(--accent-bg)',
                     }}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -172,7 +165,7 @@ export default function ProjectModal({ project, onClose }) {
                             className="h-2 rounded-full transition-all"
                             style={{
                               width: i === slide ? 18 : 8,
-                              background: i === slide ? project.accent : 'var(--glass-brd)',
+                              background: i === slide ? 'var(--accent)' : 'var(--line)',
                             }}
                           />
                         ))}
@@ -184,8 +177,8 @@ export default function ProjectModal({ project, onClose }) {
                 <div
                   className="flex h-[180px] items-center justify-center rounded-2xl"
                   style={{
-                    background: `linear-gradient(140deg, ${rgba(project.accent, 0.2)}, ${rgba(project.accent, 0.04)})`,
-                    border: `1px solid ${rgba(project.accent, 0.2)}`,
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--glass-brd)',
                   }}
                 >
                   <span

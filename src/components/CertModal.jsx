@@ -3,7 +3,6 @@ import { Award, ExternalLink, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLang } from '../context/LangContext';
-import { rgba } from '../lib/color';
 
 // Portal-rendered for the same reason as ProjectModal: it must escape the
 // transformed whileInView ancestor to stay truly viewport-fixed.
@@ -35,7 +34,7 @@ export default function CertModal({ cert, onClose }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           onClick={onClose}
-          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4 backdrop-blur-md"
+          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4"
         >
           <motion.div
             initial={{ opacity: 0, scale: 0.94, y: 20 }}
@@ -43,37 +42,31 @@ export default function CertModal({ cert, onClose }) {
             exit={{ opacity: 0, scale: 0.94, y: 20 }}
             transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
             onClick={(e) => e.stopPropagation()}
-            className="relative max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-[26px]"
-            style={{
-              background: 'var(--card-solid)',
-              border: '1px solid var(--glass-brd)',
-              boxShadow: `inset 0 1px 0 var(--glass-hi), 0 30px 80px rgba(0,0,0,.55), 0 0 70px ${rgba(cert.color, 0.14)}`,
-            }}
+            className="glass-deep glass-modal relative max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-[16px]"
           >
-            {/* holographic hairline along the top edge */}
+            {/* accent hairline along the top edge */}
             <span
               aria-hidden="true"
               className="absolute inset-x-0 top-0 h-[2px]"
-              style={{ background: 'linear-gradient(90deg, #22d3ee, #a855f7, #f472b6)' }}
+              style={{ background: 'var(--accent)' }}
             />
 
             <div
               className="relative flex items-start justify-between gap-4 p-5"
               style={{
-                background: `linear-gradient(135deg, ${rgba(cert.color, 0.14)}, transparent 70%)`,
-                borderBottom: `1px solid ${rgba(cert.color, 0.16)}`,
+                background: 'var(--accent-bg)',
+                borderBottom: '1px solid var(--glass-brd)',
               }}
             >
               <div className="flex items-start gap-3">
                 <div
                   className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
                   style={{
-                    background: rgba(cert.color, 0.12),
-                    border: `1px solid ${rgba(cert.color, 0.35)}`,
-                    boxShadow: `0 0 18px ${rgba(cert.color, 0.25)}`,
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--glass-brd)',
                   }}
                 >
-                  <Award size={18} style={{ color: cert.color }} />
+                  <Award size={18} style={{ color: 'var(--text-b)' }} />
                 </div>
                 <h2 className="font-heading text-xl font-bold" style={{ color: 'var(--text-h)' }}>
                   {cert.title}
@@ -97,17 +90,17 @@ export default function CertModal({ cert, onClose }) {
                   alt={cert.title}
                   onError={() => setImgOk(false)}
                   className="w-full rounded-2xl"
-                  style={{ border: `1px solid ${rgba(cert.color, 0.22)}` }}
+                  style={{ border: '1px solid var(--glass-brd)' }}
                 />
               ) : (
                 <div
                   className="flex h-[280px] w-full items-center justify-center rounded-2xl"
                   style={{
-                    background: `linear-gradient(140deg, ${rgba(cert.color, 0.2)}, ${rgba(cert.color, 0.04)})`,
-                    border: `1px solid ${rgba(cert.color, 0.2)}`,
+                    background: 'var(--accent-bg)',
+                    border: '1px solid var(--glass-brd)',
                   }}
                 >
-                  <Award size={64} style={{ color: cert.color }} strokeWidth={1.4} />
+                  <Award size={64} style={{ color: 'var(--text-b)' }} strokeWidth={1.4} />
                 </div>
               )}
 

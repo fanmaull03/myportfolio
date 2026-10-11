@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { useCertifications } from '../hooks/usePortfolioData';
 import { certFilters } from '../data/certifications';
-import { rgba, glowShadow } from '../lib/color';
 import CertModal from './CertModal';
 import SectionHeader from './SectionHeader';
 
@@ -23,14 +22,14 @@ function CertCard({ cert, index, onOpen }) {
       whileHover={{ y: -6 }}
       transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
       onClick={() => onOpen(cert)}
-      className="glass sheen relative cursor-pointer overflow-hidden rounded-[20px] p-4"
-      style={{ boxShadow: glowShadow(cert.color) }}
+      className="glass sheen relative cursor-pointer overflow-hidden rounded-[16px] p-4"
+      style={{ boxShadow: 'var(--shadow)' }}
     >
       <div
         className="relative flex h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl"
         style={{
-          background: `linear-gradient(140deg, ${rgba(cert.color, 0.22)}, ${rgba(cert.color, 0.05)})`,
-          border: `1px solid ${rgba(cert.color, 0.2)}`,
+          background: 'var(--accent-bg)',
+          border: '1px solid var(--glass-brd)',
         }}
       >
         {imgOk && cert.image ? (
@@ -42,11 +41,11 @@ function CertCard({ cert, index, onOpen }) {
             className="h-full w-full object-cover"
           />
         ) : (
-          <Award size={40} style={{ color: cert.color }} strokeWidth={1.4} />
+          <Award size={40} style={{ color: 'var(--text-b)' }} strokeWidth={1.4} />
         )}
         <span
           className="absolute top-2.5 left-2.5 rounded-full px-2 py-[3px] font-mono text-[10px]"
-          style={{ background: 'rgba(0,0,0,.45)', color: '#f2f0fa', border: `1px solid ${rgba(cert.color, 0.4)}` }}
+          style={{ background: 'var(--image-label-bg)', color: 'var(--image-label-text)', border: '1px solid var(--glass-brd)' }}
         >
           {String(index + 1).padStart(2, '0')}
         </span>

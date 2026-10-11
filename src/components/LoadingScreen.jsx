@@ -23,29 +23,18 @@ export default function LoadingScreen() {
       {loading && (
         <motion.div
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.06, filter: 'blur(6px)' }}
+          exit={{ opacity: 0 }}
           transition={{ duration: 0.9, ease: [0.2, 0.7, 0.2, 1] }}
           className="fixed inset-0 z-[9000] flex items-center justify-center"
-          style={{ background: 'radial-gradient(ellipse 100% 80% at 50% 0%, #120e24, #060511 70%)' }}
+          style={{ background: 'var(--bg)' }}
         >
-          {/* faint electric glow behind the monogram */}
-          <div
-            aria-hidden="true"
-            className="absolute h-[420px] w-[420px] rounded-full"
-            style={{
-              background:
-                'radial-gradient(circle, rgba(139,92,246,0.18), rgba(236,72,153,0.08) 55%, transparent 70%)',
-              filter: 'blur(30px)',
-            }}
-          />
-
           <div className="relative text-center">
             <div className="flex justify-center overflow-hidden">
               {LETTERS.map((ch, i) => (
                 <motion.span
                   key={i}
-                  initial={{ y: '110%', rotate: 6, opacity: 0 }}
-                  animate={{ y: 0, rotate: 0, opacity: 1 }}
+                  initial={{ y: '110%', opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
                   transition={{ duration: 0.85, delay: 0.15 + i * 0.11, ease: [0.16, 1, 0.3, 1] }}
                   className="text-gradient inline-block font-heading font-bold leading-none"
                   style={{ fontSize: 'clamp(64px,13vw,130px)', letterSpacing: '-2px' }}
@@ -77,15 +66,11 @@ export default function LoadingScreen() {
               transition={{ delay: 1 }}
               className="mt-8 flex justify-center gap-2.5"
             >
-              {[
-                [0, '#22d3ee'],
-                [0.2, '#a855f7'],
-                [0.4, '#f472b6'],
-              ].map(([d, c]) => (
+              {[0, 0.2, 0.4].map((d) => (
                 <span
-                  key={c}
+                  key={d}
                   className="animate-dotload h-[7px] w-[7px] rounded-full"
-                  style={{ background: c, animationDelay: `${d}s` }}
+                  style={{ background: 'var(--accent)', animationDelay: `${d}s` }}
                 />
               ))}
             </motion.div>

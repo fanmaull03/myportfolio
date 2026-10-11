@@ -18,7 +18,6 @@ import {
 } from 'react-icons/si';
 import { ScanText } from 'lucide-react';
 import { palette } from '../data/skills';
-import { rgba } from '../lib/color';
 
 // react-fast-marquee ships a CJS-only build; depending on the bundler's
 // interop, the default export can land one level deeper than expected.
@@ -59,12 +58,12 @@ export default function Marquee({ items, showIcons = false, speed = 45, directio
           return (
             <div key={label} className="flex flex-shrink-0 items-center">
               <div
-                className="mx-1.5 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap backdrop-blur-md"
+                className="mx-1.5 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap"
                 style={{
                   color: 'var(--text-h)',
-                  background: rgba(c, 0.08),
-                  border: `1px solid ${rgba(c, 0.28)}`,
-                  boxShadow: `inset 0 1px 0 rgba(255,255,255,.06), 0 0 24px ${rgba(c, 0.08)}`,
+                  background: 'var(--glass)',
+                  border: '1px solid var(--glass-brd)',
+                  boxShadow: 'var(--shadow)',
                 }}
               >
                 {Icon && <Icon size={15} style={{ color: c }} />}

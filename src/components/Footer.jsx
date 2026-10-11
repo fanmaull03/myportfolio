@@ -39,7 +39,7 @@ export default function Footer() {
               <span aria-hidden="true" className="text-[9px]" style={{ color: 'var(--accent)' }}>
                 ✦
               </span>
-              <span className="font-alt text-[16px] tracking-[3px]" style={{ color: 'var(--accent)' }}>
+              <span className="font-alt text-[16px] tracking-[3px]" style={{ color: 'var(--text-h)' }}>
                 Ivanka
               </span>
             </div>

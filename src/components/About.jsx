@@ -3,7 +3,6 @@ import { ArrowUpRight, MapPin } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { skillPills } from '../data/skills';
 import { social } from '../data/social';
-import { rgba, glowShadow } from '../lib/color';
 import SectionHeader from './SectionHeader';
 
 const CARD_REVEAL = {
@@ -32,19 +31,13 @@ export default function About() {
           transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
           className="relative overflow-hidden rounded-[24px] p-[1.5px] min-[861px]:row-span-2"
         >
-          <motion.div
+          <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-[-60%]"
-            style={{
-              background:
-                'conic-gradient(from 0deg, transparent 0deg, rgba(34,211,238,.85) 40deg, transparent 80deg, transparent 170deg, rgba(236,72,153,.7) 215deg, transparent 260deg, transparent 360deg)',
-            }}
-            animate={{ rotate: 360 }}
-            transition={{ duration: 9, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute inset-0"
+            style={{ boxShadow: 'inset 0 0 0 1.5px var(--glass-brd)' }}
           />
           <div
-            className="relative flex h-full flex-col justify-between gap-8 rounded-[23px] p-8 backdrop-blur-xl"
-            style={{ background: 'var(--card-solid)', boxShadow: glowShadow('#A78BFA') }}
+            className="glass-surface relative flex h-full flex-col justify-between gap-8 rounded-[23px] p-8"
           >
             <div>
               <div
@@ -54,8 +47,6 @@ export default function About() {
                 // whoami
                 <motion.span
                   aria-hidden="true"
-                  animate={{ opacity: [1, 1, 0, 0] }}
-                  transition={{ duration: 1, repeat: Infinity, times: [0, 0.5, 0.5, 1] }}
                   className="inline-block h-[13px] w-[2px]"
                   style={{ background: 'var(--accent)' }}
                 />
@@ -82,8 +73,8 @@ export default function About() {
                     className="rounded-full px-3.5 py-1.5 text-[13px] font-medium"
                     style={{
                       color: 'var(--text-h)',
-                      background: rgba(sk.color, 0.09),
-                      border: `1px solid ${rgba(sk.color, 0.3)}`,
+                      background: 'var(--accent-bg)',
+                      border: '1px solid var(--glass-brd)',
                     }}
                   >
                     {sk.label}
@@ -102,7 +93,7 @@ export default function About() {
           className="glass flex flex-col justify-between gap-6 rounded-[24px] p-7"
         >
           <div className="flex items-center gap-2.5">
-            <span className="animate-greenpulse h-[9px] w-[9px] rounded-full bg-emerald-400" />
+            <span className="h-[9px] w-[9px] rounded-full bg-emerald-400" />
             <span className="font-heading text-[17px] font-semibold" style={{ color: 'var(--text-h)' }}>
               {t.status}
             </span>

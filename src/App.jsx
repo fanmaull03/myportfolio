@@ -3,9 +3,7 @@ import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-route
 import { ThemeProvider } from './context/ThemeContext';
 import { LangProvider } from './context/LangContext';
 import LoadingScreen from './components/LoadingScreen';
-import CustomCursor from './components/CustomCursor';
 import ScrollProgress from './components/ScrollProgress';
-import Blobs from './components/Blobs';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import HomePage from './pages/HomePage';
@@ -28,9 +26,7 @@ function App() {
           <div className="relative min-h-screen overflow-x-hidden">
             <ScrollToTop />
             <LoadingScreen />
-            <CustomCursor />
             <ScrollProgress />
-            <Blobs />
             <Navbar />
             <main>
               <Routes>
