@@ -1,3 +1,6 @@
+import bnspPage1 from '../assets/certifications/bnsp-junior-web-developer-page-1.jpg';
+import bnspPage2 from '../assets/certifications/bnsp-junior-web-developer-page-2.jpg';
+
 // Static certification data. Previously fetched from Supabase, but the
 // free-tier project pauses after inactivity and breaks the live site —
 // hardcoded here instead. To add/update/remove one, just edit this array.
@@ -7,6 +10,18 @@
 // competitive achievement, leadership roles, then event/volunteer
 // participation. Re-order freely if priorities change.
 export const certifications = [
+  {
+    title: 'Sertifikasi BNSP — Pengembang Web Pratama (Junior Web Developer)',
+    category: 'professional',
+    color: '#60A5FA',
+    image: bnspPage1,
+    images: [bnspPage1, bnspPage2],
+    driveUrl: 'https://drive.google.com/file/d/1r2alTJjgpBl02CoRiBJchTGQBwuue7QE/view?usp=sharing',
+    desc: {
+      id: 'Sertifikat kompetensi BNSP untuk bidang Pengembang Web dengan kualifikasi Pengembang Web Pratama (Junior Web Developer), diterbitkan pada 15 Oktober 2026 dan berlaku selama tiga tahun.',
+      en: 'BNSP competency certificate in Web Development with the Junior Web Developer qualification, issued on 15 October 2026 and valid for three years.',
+    },
+  },
   {
     title: 'Prompt Engineering untuk Software Developer (Dicoding)',
     category: 'bootcamp',

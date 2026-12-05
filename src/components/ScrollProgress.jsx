@@ -1,17 +1,43 @@
-import { motion, useScroll, useSpring } from 'framer-motion';
+import { useEffect, useState } from 'react';
 
-// Thin gold reading-progress line pinned above everything.
 export default function ScrollProgress() {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 24, mass: 0.3 });
+  const [ratio, setRatio] = useState(0);
+
+  useEffect(() => {
+    let rafId = null;
+
+    const update = () => {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - window.innerHeight;
+      const next = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+      setRatio(next);
+      rafId = null;
+    };
+
+    const onScroll = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(update);
+      }
+    };
+
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (rafId !== null) cancelAnimationFrame(rafId);
+    };
+  }, []);
 
   return (
-    <motion.div
+    <div
       aria-hidden="true"
-      className="fixed inset-x-0 top-0 z-[300] h-[2px] origin-left"
+      className="pointer-events-none fixed inset-x-0 top-0 z-[300] h-[2px] origin-left"
       style={{
-        scaleX,
-        background: 'var(--accent)',
+        transform: `scaleX(${ratio})`,
+        backgroundColor: 'var(--accent)',
       }}
     />
   );

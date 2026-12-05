@@ -1,224 +1,123 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Code2, Server, BrainCircuit, Wrench, ChevronDown } from 'lucide-react';
-import { useId, useState } from 'react';
 import { useLang } from '../context/LangContext';
-import { techCategories } from '../data/skills';
-import SectionHeader from './SectionHeader';
-
-const CATEGORY_ICONS = {
-  frontend: Code2,
-  backend: Server,
-  ai: BrainCircuit,
-  tools: Wrench,
-};
+import { techCategories, traits } from '../data/skills';
 
 export default function ToolsTech() {
-  const { t } = useLang();
-  const [active, setActive] = useState(0);
-  const [expanded, setExpanded] = useState(0);
-  const accordionId = useId();
-  const reducedMotion = useReducedMotion();
-  const cat = techCategories[active];
-  const Icon = CATEGORY_ICONS[cat.iconKey];
+  const { lang, t } = useLang();
 
   return (
-    <section className="relative z-[2] mx-auto max-w-[1180px] px-6 py-[80px]">
-      <SectionHeader eyebrow={t.ebTools} title={t.tTools} className="mb-12" />
-
-      <motion.div
-        initial={reducedMotion ? false : { opacity: 0, y: 16 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: reducedMotion ? 0 : 0.22 }}
-        className="glass glass-readable overflow-hidden rounded-[26px] min-[768px]:hidden"
-      >
-        {techCategories.map((c, i) => {
-          const CIcon = CATEGORY_ICONS[c.iconKey];
-          const isOpen = expanded === i;
-          const headerId = `${accordionId}-${c.iconKey}-header`;
-          const panelId = `${accordionId}-${c.iconKey}-panel`;
-
-          return (
-            <div key={c.titleKey} style={{ borderBottom: i < techCategories.length - 1 ? '1px solid var(--line)' : undefined }}>
-              <h3 className="m-0">
-                <button
-                  type="button"
-                  id={headerId}
-                  aria-expanded={isOpen}
-                  aria-controls={panelId}
-                  onClick={() => {
-                    setActive(i);
-                    setExpanded((current) => current === i ? null : i);
-                  }}
-                  className="relative flex min-h-12 w-full items-center gap-3 px-4 py-4 text-left"
-                  style={{ background: isOpen ? 'var(--accent-bg)' : 'transparent', outlineOffset: '-4px' }}
-                >
-                  {isOpen && (
-                    <span aria-hidden="true" className="absolute inset-y-0 left-0 w-[2px]" style={{ background: 'var(--accent)' }} />
-                  )}
-                  <span
-                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                    style={{ background: isOpen ? 'var(--accent-bg)' : 'var(--glass)', border: '1px solid var(--glass-brd)' }}
-                  >
-                    <CIcon size={17} aria-hidden="true" style={{ color: isOpen ? 'var(--accent)' : 'var(--text-dim)' }} />
-                  </span>
-                  <span className="flex min-w-0 flex-1 flex-col gap-1">
-                    <span className="font-heading text-[15px] font-semibold" style={{ color: isOpen ? 'var(--text-h)' : 'var(--text-b)' }}>
-                      {t[c.titleKey]}
-                    </span>
-                    <span className="font-mono text-[11px] font-normal" style={{ color: 'var(--text-dim)' }}>
-                      {c.items.length} tools
-                    </span>
-                  </span>
-                  <ChevronDown
-                    size={18}
-                    aria-hidden="true"
-                    className={`shrink-0 transition-transform duration-200 motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''}`}
-                    style={{ color: 'var(--accent)' }}
-                  />
-                </button>
-              </h3>
-              <motion.div
-                id={panelId}
-                role="region"
-                aria-labelledby={headerId}
-                aria-hidden={!isOpen}
-                inert={!isOpen}
-                initial={false}
-                animate={{ height: isOpen ? 'auto' : 0, opacity: isOpen ? 1 : 0 }}
-                transition={{ duration: reducedMotion ? 0 : 0.22, ease: 'easeInOut' }}
-                className="overflow-hidden"
-              >
-                <div className="flex flex-wrap gap-2.5 px-4 pb-4 pt-1">
-                  {c.items.map((it) => (
-                    <span
-                      key={it}
-                      className="rounded-xl px-4 py-2.5 text-[13.5px] font-medium"
-                      style={{ color: 'var(--text-h)', background: 'var(--accent-bg)', border: '1px solid var(--glass-brd)' }}
-                    >
-                      {it}
-                    </span>
-                  ))}
-                </div>
-              </motion.div>
-            </div>
-          );
-        })}
-      </motion.div>
-
-      <motion.div
-        initial={{ opacity: 0, y: 30 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.2 }}
-        transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
-        className="glass glass-readable hidden overflow-hidden rounded-[26px] min-[768px]:block min-[861px]:grid min-[861px]:[grid-template-columns:.9fr_1.4fr]"
-      >
-        {/* category rail */}
+    <section
+      id="index"
+      className="relative border-b py-20 sm:py-28"
+      style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper)' }}
+    >
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+        {/* Chapter Header */}
         <div
-          className="no-scrollbar flex overflow-x-auto min-[861px]:flex-col min-[861px]:overflow-visible"
-          style={{ borderRight: '1px solid var(--glass-brd)' }}
+          className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b pb-3 font-mono text-[11px] tracking-[0.16em] uppercase"
+          style={{ borderColor: 'var(--ink)' }}
         >
-          {techCategories.map((c, i) => {
-            const CIcon = CATEGORY_ICONS[c.iconKey];
-            const isActive = i === active;
-            return (
-              <button
-                key={c.titleKey}
-                data-cursor-hover
-                onClick={() => {
-                  setActive(i);
-                  setExpanded(i);
-                }}
-                className="relative flex min-w-[210px] flex-1 cursor-pointer items-center gap-3.5 px-6 py-5 text-left transition-colors min-[861px]:min-w-0"
-                style={{
-                  background: isActive ? 'var(--accent-bg)' : 'transparent',
-                  borderBottom: '1px solid var(--glass-brd)',
-                }}
-              >
-                {isActive && (
-                  <motion.span
-                    layoutId="tools-active-bar"
-                    className="absolute left-0 top-0 bottom-0 w-[2px]"
-                    style={{ background: 'var(--accent)' }}
-                  />
-                )}
-                <span
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl transition-all"
-                  style={{
-                    background: isActive ? 'var(--accent-bg)' : 'var(--glass)',
-                    border: '1px solid var(--glass-brd)',
-                  }}
-                >
-                  <CIcon size={17} style={{ color: isActive ? 'var(--accent)' : 'var(--text-dim)' }} />
-                </span>
-                <span className="flex flex-col">
-                  <span
-                    className="font-heading text-[15px] font-semibold"
-                    style={{ color: isActive ? 'var(--text-h)' : 'var(--text-b)' }}
-                  >
-                    {t[c.titleKey]}
-                  </span>
-                  <span className="font-mono text-[11px]" style={{ color: 'var(--text-dim)' }}>
-                    {c.items.length} tools
-                  </span>
-                </span>
-              </button>
-            );
-          })}
+          <span>CHAPTER 04 — {lang === 'id' ? 'INDEKS TEKNIS & KAPABILITAS' : 'TECHNICAL INDEX & CAPABILITIES'}</span>
+          <span style={{ color: 'var(--ink-muted)' }}>P. 04 / 05</span>
         </div>
 
-        {/* active panel */}
-        <div className="relative min-h-[300px] p-8">
-          <span
-            aria-hidden="true"
-            className="text-outline pointer-events-none absolute -top-2 right-4 font-heading text-[120px] leading-none font-bold select-none"
-            style={{ opacity: 0.5 }}
-          >
-            0{active + 1}
-          </span>
+        {/* Title Row */}
+        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.16em] uppercase" style={{ color: 'var(--accent)' }}>
+              {lang === 'id' ? '04A — INDEKS TEKNOLOGI' : '04A — TECHNICAL INDEX'}
+            </p>
+            <h2 className="font-display-serif mt-2 text-[40px] leading-[1.02] font-bold sm:text-[58px]">
+              {t.tTools}.
+            </h2>
+          </div>
+          <p className="max-w-[380px] font-mono text-[11px] leading-relaxed tracking-[0.08em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+            {lang === 'id'
+              ? 'DAFTAR ISI KAPABILITAS TEKNIS — ARAHKAN KURSOR UNTUK MEMBALIK TINTA.'
+              : 'MAGAZINE TABLE OF CONTENTS — HOVER ANY ROW FOR INK INVERSION.'}
+          </p>
+        </div>
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -10 }}
-              transition={{ duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+        {/* Editorial Table of Contents (Hover Row Inversion) */}
+        <div className="mt-12 border-t" style={{ borderColor: 'var(--ink)' }}>
+          {/* Column Header Strip */}
+          <div
+            className="hidden grid-cols-12 border-b px-4 py-2.5 font-mono text-[10px] font-semibold tracking-[0.16em] uppercase md:grid"
+            style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper-alt)', color: 'var(--ink-muted)' }}
+          >
+            <div className="col-span-2">REF CODE</div>
+            <div className="col-span-3">DISCIPLINE</div>
+            <div className="col-span-6">STACK &amp; INSTRUMENTS</div>
+            <div className="col-span-1 text-right">QTY</div>
+          </div>
+
+          {techCategories.map((cat, idx) => (
+            <div
+              key={cat.titleKey}
+              tabIndex={0}
+              className="index-row grid grid-cols-1 gap-4 px-4 py-6 md:grid-cols-12 md:items-center md:gap-4 md:py-7"
             >
-              <div className="mb-2 flex items-center gap-3">
-                <Icon size={20} style={{ color: 'var(--text-b)' }} />
-                <h3 className="font-heading text-[22px] font-bold" style={{ color: 'var(--text-h)' }}>
+              {/* Index Number */}
+              <div className="flex items-center justify-between md:col-span-2 md:block">
+                <span className="font-mono text-xs font-bold tracking-[0.14em] uppercase" style={{ color: 'var(--accent)' }}>
+                  IDX-0{idx + 1}
+                </span>
+                <span className="index-muted font-mono text-[11px] md:hidden">
+                  [{String(cat.items.length).padStart(2, '0')} ITEMS]
+                </span>
+              </div>
+
+              {/* Category Title */}
+              <div className="md:col-span-3">
+                <h3 className="font-display-serif text-2xl leading-tight font-bold sm:text-[26px]">
                   {t[cat.titleKey]}
                 </h3>
               </div>
-              <div
-                className="mb-7 h-px w-24"
-                style={{ background: 'var(--glass-brd)' }}
-              />
 
-              <div className="flex flex-wrap gap-2.5">
-                {cat.items.map((it, i) => (
-                  <motion.span
-                    key={it}
-                    initial={{ opacity: 0, y: 10, scale: 0.9 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    transition={{ duration: 0.35, delay: 0.06 + i * 0.05, ease: [0.2, 0.7, 0.2, 1] }}
-                    whileHover={{ y: -3, scale: 1.05 }}
-                    className="rounded-xl px-4 py-2.5 text-[13.5px] font-medium"
-                    style={{
-                      color: 'var(--text-h)',
-                      background: 'var(--accent-bg)',
-                      border: '1px solid var(--glass-brd)',
-                    }}
+              {/* Stack Badges */}
+              <div className="flex flex-wrap gap-2 md:col-span-6">
+                {cat.items.map((item) => (
+                  <span
+                    key={item}
+                    className="index-badge border px-2.5 py-1 font-mono text-[11px] font-medium tracking-[0.04em]"
+                    style={{ borderColor: 'var(--ink)' }}
                   >
-                    {it}
-                  </motion.span>
+                    {item}
+                  </span>
                 ))}
               </div>
-            </motion.div>
-          </AnimatePresence>
+
+              {/* Count */}
+              <div className="index-muted hidden text-right font-mono text-xs md:col-span-1 md:block">
+                {String(cat.items.length).padStart(2, '0')}
+              </div>
+            </div>
+          ))}
         </div>
-      </motion.div>
+
+        {/* Archival Working Traits / Editorial Principles Strip (from skills.js traits) */}
+        <div className="mt-14">
+          <div className="mb-4 font-mono text-[10px] tracking-[0.16em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+            {lang === 'id' ? 'KARAKTER & GAYA KERJA // ARSIP PRIBADI' : 'WORKING TRAITS & PROFILE MARKERS'}
+          </div>
+          <div className="flex flex-wrap gap-2.5">
+            {traits.map((trait, idx) => (
+              <span
+                key={trait}
+                className="ink-shadow-sm border px-3.5 py-2 font-mono text-[11px] font-medium uppercase"
+                style={{
+                  borderColor: 'var(--ink)',
+                  backgroundColor: idx % 3 === 0 ? 'var(--paper-alt)' : 'var(--paper-elevated)',
+                }}
+              >
+                <span className="mr-1.5" style={{ color: 'var(--accent)' }}>
+                  #{String(idx + 1).padStart(2, '0')}
+                </span>
+                {trait}
+              </span>
+            ))}
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

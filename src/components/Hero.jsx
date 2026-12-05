@@ -1,267 +1,222 @@
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowDown, User } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { ArrowDownRight } from 'lucide-react';
 import { useLang } from '../context/LangContext';
-import { stats } from '../data/skills';
 import { social } from '../data/social';
-import { useCountUp } from '../hooks/useCountUp';
-import Magnetic from './Magnetic';
-
-// One corner bracket of the photo frame.
-function Corner({ pos }) {
-  const base = { position: 'absolute', width: 26, height: 26, borderColor: 'var(--glass-brd)', borderStyle: 'solid' };
-  const styles = {
-    tl: { top: 14, left: 14, borderWidth: '1.5px 0 0 1.5px' },
-    tr: { top: 14, right: 14, borderWidth: '1.5px 1.5px 0 0' },
-    bl: { bottom: 14, left: 14, borderWidth: '0 0 1.5px 1.5px' },
-    br: { bottom: 14, right: 14, borderWidth: '0 1.5px 1.5px 0' },
-  };
-  return <span aria-hidden="true" style={{ ...base, ...styles[pos] }} />;
-}
-
-function Stat({ s, index, label }) {
-  const match = s.value.match(/^(\d+)(.*)$/);
-  const isNumeric = !!match;
-  const { ref, value } = useCountUp(isNumeric ? parseInt(match[1], 10) : 0, { delay: index * 0.12 });
-
-  return (
-    <div className="relative flex flex-col items-center gap-1.5 px-4 py-6 text-center">
-      {index > 0 && (
-        <span
-          aria-hidden="true"
-          className="absolute left-0 top-1/2 hidden h-10 w-px -translate-y-1/2 min-[861px]:block"
-          style={{ background: 'var(--line)' }}
-        />
-      )}
-      <div
-        ref={ref}
-        className="text-gradient font-heading font-bold leading-none"
-        style={{ fontSize: 'clamp(30px,3.6vw,44px)' }}
-      >
-        {isNumeric ? `${value}${match[2]}` : s.value}
-      </div>
-      <div className="text-[12.5px]" style={{ color: 'var(--text-b)' }}>
-        {label}
-      </div>
-    </div>
-  );
-}
 
 export default function Hero() {
-  const { t, lang } = useLang();
-  const [wordIdx, setWordIdx] = useState(0);
-  const [imgOk, setImgOk] = useState(true);
-  const reducedMotion = useReducedMotion();
+  const { lang, t } = useLang();
+  const sectionRef = useRef(null);
+  const portraitWrapRef = useRef(null);
+  const [cursor, setCursor] = useState({ x: 50, y: 45, active: false });
 
   useEffect(() => {
-    setWordIdx(0);
-  }, [lang]);
+    const ctx = gsap.context(() => {
+      gsap.from('.hero-stagger', {
+        y: 36,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
 
-  useEffect(() => {
-    const id = setInterval(() => setWordIdx((i) => (i + 1) % t.words.length), 3000);
-    return () => clearInterval(id);
-  }, [t.words.length]);
+      gsap.from('.hero-portrait', {
+        y: 52,
+        opacity: 0,
+        duration: 1.05,
+        delay: 0.15,
+        ease: 'power3.out',
+        clearProps: 'transform',
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const handlePointerMove = (e) => {
+    const rect = portraitWrapRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const x = ((e.clientX - rect.left) / rect.width) * 100;
+    const y = ((e.clientY - rect.top) / rect.height) * 100;
+    setCursor({ x, y, active: true });
+  };
+
+  const handlePointerLeave = () => {
+    setCursor((prev) => ({ ...prev, active: false }));
+  };
+
+  const coverToc = [
+    { num: '01', href: '#about', label: lang === 'id' ? 'Manifesto & Profil' : 'The Manifesto' },
+    { num: '02', href: '#works', label: lang === 'id' ? 'Karya Pilihan' : 'Selected Works' },
+    { num: '03', href: '#index', label: lang === 'id' ? 'Indeks & Sertifikasi' : 'Technical Index' },
+    { num: '04', href: '#contact', label: lang === 'id' ? 'Kontak & Tiket' : 'Boarding Pass' },
+  ];
+
+  const scrollToSection = (e, href) => {
+    e.preventDefault();
+    const target = document.querySelector(href);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
-    <section className="relative z-[2] mx-auto flex min-h-screen max-w-[1180px] flex-col justify-center px-6 pt-[150px] pb-10">
-      <div className="grid grid-cols-1 items-end gap-12 min-[861px]:[grid-template-columns:1fr_.58fr]">
-        <div>
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-            className="glass inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-[13px] font-medium"
-            style={{ color: 'var(--text-b)' }}
-          >
-            <span className="inline-flex items-center gap-2">
-              <span className="h-[8px] w-[8px] rounded-full bg-emerald-400" />
-              {t.status}
-            </span>
-            <span className="h-3.5 w-px" style={{ background: 'var(--accent-brd)' }} />
-            <span>📍 {t.location}</span>
-          </motion.div>
-
-          {/* oversized editorial name — each line reveals from below */}
-          <h1
-            className="mt-7 font-heading font-bold tracking-[-2px]"
-            style={{ fontSize: 'clamp(36px,6.2vw,76px)', lineHeight: 0.98 }}
-          >
-            <span className="block overflow-hidden">
-              <motion.span
-                initial={{ y: '105%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.9, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="block whitespace-nowrap"
-                style={{ color: 'var(--text-h)' }}
-              >
-                {t.name1}
-              </motion.span>
-            </span>
-            <span className="block overflow-hidden">
-              <motion.span
-                initial={{ y: '105%' }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.9, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-                className="text-gradient block whitespace-nowrap"
-              >
-                {t.name2}
-              </motion.span>
-            </span>
-          </h1>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.55 }}
-            className="mt-6 flex flex-wrap items-baseline gap-x-3"
-            style={{ fontSize: 'clamp(20px,2.6vw,30px)' }}
-          >
-            <span className="font-alt" style={{ color: 'var(--text-b)' }}>
-              {t.rotPrefix}
-            </span>
-            <motion.span
-              layout={reducedMotion ? false : 'size'}
-              transition={{ layout: { duration: 0.45, ease: [0.22, 1, 0.36, 1] } }}
-              className="inline-block font-alt whitespace-nowrap"
-              style={{ color: 'var(--accent)' }}
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={`${lang}-${wordIdx}`}
-                  className="inline-block"
-                  initial={reducedMotion ? false : { opacity: 0, y: 7, filter: 'blur(3px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -7, filter: 'blur(3px)' }}
-                  transition={{ duration: reducedMotion ? 0.01 : 0.32, ease: [0.22, 1, 0.36, 1] }}
-                >
-                  {t.words[wordIdx]}
-                </motion.span>
-              </AnimatePresence>
-            </motion.span>
-          </motion.div>
-
-          <motion.p
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-            className="mt-6 max-w-[500px] text-base leading-[1.75]"
-            style={{ color: 'var(--text-b)' }}
-          >
-            {t.heroDesc}
-          </motion.p>
-
-          <motion.div
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.85 }}
-            className="mt-9 flex flex-wrap gap-3.5"
-          >
-            <Magnetic
-              data-cursor-hover
-              href="#works"
-              className="btn-pop sheen rounded-2xl px-[22px] py-3.5 text-sm font-semibold"
-            >
-              {t.cta1}
-            </Magnetic>
-            <Magnetic
-              data-cursor-hover
-              href="#contact"
-              className="glass sheen rounded-2xl px-[22px] py-3.5 text-sm font-semibold"
-              style={{ color: 'var(--text-h)' }}
-            >
-              {t.cta2}
-            </Magnetic>
-            <Magnetic
-              data-cursor-hover
-              href={social.cv}
-              download
-              className="glass sheen rounded-2xl px-[22px] py-3.5 text-sm font-semibold"
-              style={{ color: 'var(--accent)', border: '1px solid var(--accent-brd)' }}
-            >
-              {t.cta3}
-            </Magnetic>
-          </motion.div>
-        </div>
-
-        {/* framed portrait card */}
-        <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-          className="glass relative order-first mx-auto w-full max-w-[400px] overflow-hidden rounded-[28px] min-[861px]:order-none"
-          style={{ aspectRatio: '4/4.7' }}
-        >
-          {imgOk ? (
-            <>
-              <img
-                src="/ifan.png"
-                alt="Muhammad Ifan Sidiq Maulana"
-                onError={() => setImgOk(false)}
-                className="absolute bottom-0 left-1/2 h-[94%] w-auto -translate-x-1/2 object-contain"
-                style={{
-                  filter: 'drop-shadow(0 12px 24px rgba(0,0,0,.18))',
-                  WebkitMaskImage: 'var(--portrait-mask, linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%))',
-                  maskImage: 'var(--portrait-mask, linear-gradient(to bottom, #000 72%, rgba(0,0,0,.55) 88%, transparent 99%))',
-                }}
-              />
-            </>
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <User size={110} strokeWidth={1.2} style={{ color: 'var(--accent)' }} />
-            </div>
-          )}
-
-          <Corner pos="tl" />
-          <Corner pos="tr" />
-          <Corner pos="bl" />
-          <Corner pos="br" />
-
-          {/* meta strip inside the frame */}
-          <div className="absolute inset-x-5 bottom-4 z-[2] flex items-center justify-between">
-            <span
-              className="glass-deep glass-image-label rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
-              style={{ color: 'var(--text-h)' }}
-            >
-              {t.sticker}
-            </span>
-            <span
-              className="glass-deep glass-image-label flex items-center gap-2 rounded-full px-3.5 py-2 text-[12px] font-semibold whitespace-nowrap"
-              style={{ color: 'var(--accent)' }}
-            >
-              <span className="h-2 w-2 rounded-full bg-emerald-400" />
-              Fullstack Dev
-            </span>
-          </div>
-        </motion.div>
+    <section
+      ref={sectionRef}
+      className="relative flex min-h-screen flex-col justify-between overflow-hidden border-b pt-20"
+      style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper)' }}
+    >
+      {/* Top Corner Editorial Metadata Bar */}
+      <div className="hero-stagger relative z-30 mx-auto flex w-full max-w-[1380px] flex-wrap items-center justify-between gap-2 px-4 pt-3 font-mono text-[10px] tracking-[0.14em] uppercase sm:px-8 sm:text-[11px]">
+        <span>INFORMATICS UNDERGRADUATE — UNSOED</span>
+        <span className="hidden md:inline" style={{ color: 'var(--ink-muted)' }}>
+          ISSUE 001 // EDITION 2026
+        </span>
+        <span>FULL-STACK WEB &amp; AI ENGINEER</span>
       </div>
 
-      {/* stats strip */}
-      <motion.div
-        initial={{ opacity: 0, y: 26 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.8, delay: 1, ease: [0.2, 0.7, 0.2, 1] }}
-        className="glass-deep mt-14 grid grid-cols-2 rounded-[24px] min-[861px]:grid-cols-4"
-      >
-        {stats.map((s, i) => (
-          <Stat key={s.labelKey} s={s} index={i} label={t[s.labelKey]} />
-        ))}
-      </motion.div>
+      {/* Main Magazine Cover Stage */}
+      <div className="relative mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-4 pt-6 sm:px-8">
+        {/* Giant Background Masthead Typography (z-10) */}
+        <div
+          aria-label="Ifan Maulana"
+          className="hero-stagger pointer-events-none relative z-10 w-full select-none text-center"
+        >
+          <h1
+            className="font-display-serif m-0 w-full font-black uppercase leading-[0.84]"
+            style={{
+              fontSize: 'clamp(3.15rem, 11.4vw, 10.75rem)',
+              letterSpacing: '-0.035em',
+              color: 'var(--ink)',
+            }}
+          >
+            IFAN MAULANA
+          </h1>
+        </div>
 
-      {/* scroll cue */}
-      <motion.a
-        href="#about"
-        data-cursor-hover
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.4 }}
-        className="mx-auto mt-10 flex flex-col items-center gap-2 text-[11px] font-mono tracking-[2.5px] uppercase"
-        style={{ color: 'var(--text-dim)' }}
-      >
-        scroll
-        <motion.span>
-          <ArrowDown size={14} style={{ color: 'var(--accent)' }} />
-        </motion.span>
-      </motion.a>
+        {/* Lower Magazine Cover Layout: Left TOC | Center Layered Portrait (z-20) | Right Editorial Deck */}
+        <div className="relative mt-2 grid grid-cols-1 items-end gap-8 pb-0 md:mt-[-5.2vw] md:grid-cols-12 md:gap-4">
+          {/* Left Column: Magazine Issue Index */}
+          <div className="hero-stagger order-2 flex flex-col justify-between gap-6 pb-8 md:order-1 md:col-span-3 md:pb-12">
+            <div className="space-y-3">
+              {coverToc.map((item) => (
+                <a
+                  key={item.num}
+                  href={item.href}
+                  onClick={(e) => scrollToSection(e, item.href)}
+                  className="group block border-b pb-2 transition-colors hover:border-[var(--accent)]"
+                  style={{ borderColor: 'var(--ink-faint)' }}
+                >
+                  <div className="font-mono text-[10px] tracking-[0.14em]" style={{ color: 'var(--ink-muted)' }}>
+                    {item.num}
+                  </div>
+                  <div className="font-display-serif text-lg leading-tight font-medium transition-colors group-hover:text-[var(--accent)] sm:text-xl">
+                    {item.label}
+                  </div>
+                </a>
+              ))}
+            </div>
+
+            <div className="font-mono text-[10px] leading-relaxed tracking-[0.12em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+              <div className="flex items-center gap-2">
+                <span className="inline-block h-2 w-2" style={{ backgroundColor: 'var(--accent)' }} />
+                <span>{t.status}</span>
+              </div>
+              <div className="mt-1">7°23&apos;S 109°21&apos;E // PURBALINGGA, ID</div>
+            </div>
+          </div>
+
+          {/* Center Column: Cutout Portrait Layered OVER Giant Serif Title (z-20) */}
+          <div className="hero-portrait order-1 relative z-20 flex justify-center md:order-2 md:col-span-6">
+            <div
+              ref={portraitWrapRef}
+              onPointerMove={handlePointerMove}
+              onPointerLeave={handlePointerLeave}
+              className="group relative flex w-full max-w-[440px] cursor-crosshair items-end justify-center sm:max-w-[500px]"
+            >
+              {/* Base Editorial High-Contrast Monochrome Portrait */}
+              <img
+                src="/ifan.png"
+                alt="Muhammad Ifan Sidiq Maulana portrait"
+                className="relative z-10 block max-h-[54vh] w-auto object-contain object-bottom transition-[filter] duration-300 select-none sm:max-h-[66vh]"
+                style={{
+                  filter: 'grayscale(100%) contrast(1.14) brightness(1.02)',
+                }}
+              />
+
+              {/* Interactive Hover Layer: Duotone Orange #FF4D2A + High-Contrast Halftone Peel around cursor */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center transition-opacity duration-300"
+                style={{
+                  opacity: cursor.active ? 1 : 0,
+                  WebkitMaskImage: `radial-gradient(circle 125px at ${cursor.x}% ${cursor.y}%, #000 0%, rgba(0,0,0,0.92) 55%, transparent 100%)`,
+                  maskImage: `radial-gradient(circle 125px at ${cursor.x}% ${cursor.y}%, #000 0%, rgba(0,0,0,0.92) 55%, transparent 100%)`,
+                }}
+              >
+                <div className="relative flex items-end justify-center">
+                  <img
+                    src="/ifan.png"
+                    alt=""
+                    className="block max-h-[54vh] w-auto object-contain object-bottom select-none sm:max-h-[66vh]"
+                    style={{
+                      filter:
+                        'grayscale(100%) sepia(100%) hue-rotate(-34deg) saturate(540%) contrast(1.38) brightness(0.95)',
+                    }}
+                  />
+                  {/* Halftone print screen overlay constrained to cursor zone */}
+                  <div className="halftone-overlay absolute inset-0 mix-blend-multiply opacity-65" />
+                </div>
+              </div>
+
+              {/* Subtle topographic ripple SVG ring following cursor */}
+              {cursor.active && (
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute z-30 h-28 w-28 -translate-x-1/2 -translate-y-1/2 rounded-full border border-dashed"
+                  style={{
+                    left: `${cursor.x}%`,
+                    top: `${cursor.y}%`,
+                    borderColor: 'var(--accent)',
+                  }}
+                />
+              )}
+            </div>
+          </div>
+
+          {/* Right Column: Editorial Italic Statement + Actions */}
+          <div className="hero-stagger order-3 flex flex-col justify-between gap-6 pb-8 text-left md:col-span-3 md:pb-12 md:text-right">
+            <div>
+              <p className="font-editorial-serif text-[26px] leading-[1.12] italic sm:text-[32px]">
+                {t.heroDesc}
+              </p>
+              <div className="mt-5 flex flex-wrap gap-2.5 md:justify-end">
+                <a
+                  href="#works"
+                  onClick={(e) => scrollToSection(e, '#works')}
+                  className="ink-btn-accent inline-flex items-center gap-1.5 px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase"
+                >
+                  <span>{t.cta1}</span>
+                  <ArrowDownRight size={13} />
+                </a>
+                <a
+                  href={social.cv}
+                  download="CV_MuhammadIfanSidiqMaulanaa_ATS.pdf"
+                  className="ink-btn inline-flex items-center px-4 py-2 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase"
+                >
+                  {t.cta3}
+                </a>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-4 border-t pt-3 font-mono text-[10px] tracking-[0.14em] uppercase md:justify-end" style={{ borderColor: 'var(--ink-faint)', color: 'var(--ink-muted)' }}>
+              <span>{lang === 'id' ? 'ARAHKAN KE FOTO' : 'MOVE TO PEEL'}</span>
+              <span>↓ SCROLL</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }

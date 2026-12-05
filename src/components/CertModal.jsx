@@ -1,11 +1,8 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { Award, ExternalLink, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Award, ExternalLink, X } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 
-// Portal-rendered for the same reason as ProjectModal: it must escape the
-// transformed whileInView ancestor to stay truly viewport-fixed.
 export default function CertModal({ cert, onClose }) {
   const { t, lang } = useLang();
   const [imgOk, setImgOk] = useState(true);
@@ -17,7 +14,9 @@ export default function CertModal({ cert, onClose }) {
   useEffect(() => {
     if (!cert) return;
     document.body.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
@@ -25,107 +24,117 @@ export default function CertModal({ cert, onClose }) {
     };
   }, [cert, onClose]);
 
+  if (!cert) return null;
+
+  const pages = cert.images?.length ? cert.images : cert.image ? [cert.image] : [];
+
   return createPortal(
-    <AnimatePresence>
-      {cert && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${cert.title} Certificate Preview`}
+      onClick={onClose}
+      className="fixed inset-0 z-[500] flex items-center justify-center bg-[#111111]/75 p-4 backdrop-blur-[2px]"
+    >
+      <div
+        data-lenis-prevent
+        onClick={(e) => e.stopPropagation()}
+        className="ink-shadow-lg relative max-h-[90vh] w-full max-w-[760px] overflow-y-auto"
+        style={{ backgroundColor: 'var(--paper)', color: 'var(--ink)' }}
+      >
+        {/* Top Archival Bar */}
+        <div
+          className="sticky top-0 z-20 flex items-center justify-between border-b px-5 py-3.5"
+          style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper-alt)' }}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 20 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="glass-deep glass-modal relative max-h-[88vh] w-full max-w-[720px] overflow-y-auto rounded-[16px]"
+          <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.14em] uppercase">
+            <span className="inline-block h-2 w-2" style={{ backgroundColor: 'var(--accent)' }} />
+            <span>CERTIFICATION ARCHIVE // {cert.category}</span>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close certificate preview"
+            className="ink-btn flex h-9 w-9 items-center justify-center"
           >
-            {/* accent hairline along the top edge */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px]"
-              style={{ background: 'var(--accent)' }}
-            />
+            <X size={16} />
+          </button>
+        </div>
 
-            <div
-              className="relative flex items-start justify-between gap-4 p-5"
-              style={{
-                background: 'var(--accent-bg)',
-                borderBottom: '1px solid var(--glass-brd)',
-              }}
-            >
-              <div className="flex items-start gap-3">
-                <div
-                  className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl"
-                  style={{
-                    background: 'var(--accent-bg)',
-                    border: '1px solid var(--glass-brd)',
-                  }}
-                >
-                  <Award size={18} style={{ color: 'var(--text-b)' }} />
-                </div>
-                <h2 className="font-heading text-xl font-bold" style={{ color: 'var(--text-h)' }}>
-                  {cert.title}
-                </h2>
+        <div className="p-5 sm:p-7">
+          <h2 className="font-display-serif text-2xl leading-tight font-bold sm:text-3xl">
+            {cert.title}
+          </h2>
+
+          {/* Certificate Images */}
+          <div className="mt-5">
+            {imgOk && pages.length > 0 ? (
+              <div className="space-y-4">
+                {pages.map((src, index) => (
+                  <div
+                    key={src}
+                    className="overflow-hidden border"
+                    style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper-alt)' }}
+                  >
+                    <img
+                      src={src}
+                      alt={`${cert.title} — ${lang === 'id' ? 'halaman' : 'page'} ${index + 1}`}
+                      onError={() => setImgOk(false)}
+                      className="block w-full"
+                    />
+                    {pages.length > 1 && (
+                      <div
+                        className="border-t px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase"
+                        style={{ borderColor: 'var(--ink)', color: 'var(--ink-muted)' }}
+                      >
+                        PAGE {index + 1} OF {pages.length}
+                      </div>
+                    )}
+                  </div>
+                ))}
               </div>
-              <button
-                data-cursor-hover
-                onClick={onClose}
-                aria-label="Close"
-                className="glass flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full transition-transform hover:scale-105"
-                style={{ color: 'var(--text-h)' }}
+            ) : (
+              <div
+                className="flex h-[260px] w-full flex-col items-center justify-center border"
+                style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper-alt)' }}
               >
-                <X size={17} />
-              </button>
-            </div>
+                <Award size={56} strokeWidth={1.3} />
+                <span className="mt-2 font-mono text-xs uppercase" style={{ color: 'var(--ink-muted)' }}>
+                  IMAGE UNAVAILABLE
+                </span>
+              </div>
+            )}
+          </div>
 
-            <div className="p-5">
-              {imgOk && cert.image ? (
-                <img
-                  src={cert.image}
-                  alt={cert.title}
-                  onError={() => setImgOk(false)}
-                  className="w-full rounded-2xl"
-                  style={{ border: '1px solid var(--glass-brd)' }}
-                />
-              ) : (
-                <div
-                  className="flex h-[280px] w-full items-center justify-center rounded-2xl"
-                  style={{
-                    background: 'var(--accent-bg)',
-                    border: '1px solid var(--glass-brd)',
-                  }}
-                >
-                  <Award size={64} style={{ color: 'var(--text-b)' }} strokeWidth={1.4} />
-                </div>
-              )}
+          {cert.desc?.[lang] && (
+            <p className="mt-5 text-[14.5px] leading-[1.75]" style={{ color: 'var(--ink)' }}>
+              {cert.desc[lang]}
+            </p>
+          )}
 
-              {cert.desc && (
-                <p className="mt-4 text-sm leading-[1.7]" style={{ color: 'var(--text-b)' }}>
-                  {cert.desc[lang]}
-                </p>
-              )}
-
-              {cert.driveUrl && (
-                <a
-                  data-cursor-hover
-                  href={cert.driveUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-pop sheen mt-5 inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold"
-                >
-                  <ExternalLink size={15} /> {t.viewCertificate}
-                </a>
-              )}
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t pt-5" style={{ borderColor: 'var(--ink)' }}>
+            {cert.driveUrl && (
+              <a
+                href={cert.driveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="ink-btn-accent inline-flex h-11 items-center gap-2 px-5 font-mono text-xs font-semibold tracking-[0.12em] uppercase"
+              >
+                <ExternalLink size={14} />
+                <span>{t.viewCertificate}</span>
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="ink-btn ml-auto inline-flex h-11 items-center px-4 font-mono text-xs uppercase"
+            >
+              {lang === 'id' ? 'TUTUP [ESC]' : 'CLOSE [ESC]'}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
     document.body
   );
 }

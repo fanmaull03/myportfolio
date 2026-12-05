@@ -1,152 +1,271 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Award } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUpRight, Award, Download, Eye } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useCertifications } from '../hooks/usePortfolioData';
 import { certFilters } from '../data/certifications';
 import CertModal from './CertModal';
-import SectionHeader from './SectionHeader';
 
-function CertCard({ cert, index, onOpen }) {
-  const [imgOk, setImgOk] = useState(true);
-
-  return (
-    <motion.div
-      layout
-      data-cursor-hover
-      initial={{ opacity: 0, y: 24 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.94 }}
-      viewport={{ once: true, amount: 0.25 }}
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.45, ease: [0.2, 0.7, 0.2, 1] }}
-      onClick={() => onOpen(cert)}
-      className="glass sheen relative cursor-pointer overflow-hidden rounded-[16px] p-4"
-      style={{ boxShadow: 'var(--shadow)' }}
-    >
-      <div
-        className="relative flex h-[160px] w-full items-center justify-center overflow-hidden rounded-2xl"
-        style={{
-          background: 'var(--accent-bg)',
-          border: '1px solid var(--glass-brd)',
-        }}
-      >
-        {imgOk && cert.image ? (
-          <img
-            src={cert.image}
-            alt={cert.title}
-            loading="lazy"
-            onError={() => setImgOk(false)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <Award size={40} style={{ color: 'var(--text-b)' }} strokeWidth={1.4} />
-        )}
-        <span
-          className="absolute top-2.5 left-2.5 rounded-full px-2 py-[3px] font-mono text-[10px]"
-          style={{ background: 'var(--image-label-bg)', color: 'var(--image-label-text)', border: '1px solid var(--glass-brd)' }}
-        >
-          {String(index + 1).padStart(2, '0')}
-        </span>
-      </div>
-      <h3
-        className="mt-3.5 line-clamp-2 font-heading text-[15px] leading-snug font-semibold"
-        style={{ color: 'var(--text-h)' }}
-      >
-        {cert.title}
-      </h3>
-    </motion.div>
-  );
-}
-
-// `limit`: homepage teaser cap (hides filters). `standalone`: /certifications
-// page top padding. Mirrors SelectedWorks.
-export default function Certifications({ limit, standalone = false }) {
-  const { t } = useLang();
+export default function Certifications({ standalone = false }) {
+  const { lang, t } = useLang();
   const { certifications, loading, error } = useCertifications();
   const [filter, setFilter] = useState('all');
-  const [selected, setSelected] = useState(null);
+  const [previewIdx, setPreviewIdx] = useState(0);
+  const [selectedCert, setSelectedCert] = useState(null);
 
   const filtered = useMemo(
     () => certifications.filter((c) => filter === 'all' || c.category === filter),
     [certifications, filter]
   );
 
-  // Only offer filters that would actually return something, so an empty
-  // category (e.g. a cert type not earned yet) doesn't show a dead chip.
   const availableFilters = useMemo(
     () => certFilters.filter((f) => f.key === 'all' || certifications.some((c) => c.category === f.key)),
     [certifications]
   );
 
-  const displayed = limit ? filtered.slice(0, limit) : filtered;
+  const activePreview = filtered[previewIdx] || filtered[0] || null;
 
   return (
     <section
-      className={`relative z-[2] mx-auto max-w-[1180px] px-6 ${standalone ? 'pt-[170px] pb-[80px]' : 'pt-10 pb-[80px]'}`}
+      id="certifications"
+      className={`relative border-b ${standalone ? 'pt-28 pb-24' : 'py-20 sm:py-28'}`}
+      style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper)' }}
     >
-      <SectionHeader eyebrow={t.ebCert} title={t.tCert} className="mb-10" />
+      <div className="mx-auto max-w-[1280px] px-5 sm:px-8">
+        {/* Header Bar */}
+        <div
+          className="mb-10 flex flex-wrap items-center justify-between gap-2 border-b pb-3 font-mono text-[11px] tracking-[0.16em] uppercase"
+          style={{ borderColor: 'var(--ink)' }}
+        >
+          <span>
+            {standalone
+              ? `ARCHIVE // ${lang === 'id' ? 'KATALOG SERTIFIKASI LENGKAP' : 'FULL CERTIFICATIONS ARCHIVE'}`
+              : `CHAPTER 04B — ${lang === 'id' ? 'ARSIP SERTIFIKASI' : 'CERTIFICATIONS ARCHIVE'}`}
+          </span>
+          <span style={{ color: 'var(--ink-muted)' }}>
+            CERT-01 — CERT-{String(certifications.length).padStart(2, '0')}
+          </span>
+        </div>
 
-      {!limit && (
-        <div className="mb-[36px] flex flex-wrap gap-2.5">
+        {/* Title & Full Archive ZIP Download Button */}
+        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <p className="font-mono text-[11px] tracking-[0.16em] uppercase" style={{ color: 'var(--accent)' }}>
+              {t.ebCert}
+            </p>
+            <h2 className="font-display-serif mt-2 text-[40px] leading-[1.02] font-bold sm:text-[58px]">
+              {t.tCert}.
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <a
+              href="/certifications.zip"
+              download="certifications.zip"
+              className="ink-btn-accent inline-flex h-11 items-center gap-2 px-5 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase"
+            >
+              <Download size={14} />
+              <span>{lang === 'id' ? 'UNDUH SEMUA (.ZIP)' : 'DOWNLOAD ARCHIVE (.ZIP)'}</span>
+            </a>
+
+            {!standalone && (
+              <Link
+                to="/certifications"
+                className="ink-btn inline-flex h-11 items-center gap-1.5 px-4 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase"
+              >
+                <span>{t.viewAllCerts}</span>
+                <ArrowUpRight size={14} />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        {/* Category Filter Tabs */}
+        <div className="mt-8 flex flex-wrap gap-2">
           {availableFilters.map((f) => {
-            const active = filter === f.key;
+            const isActive = filter === f.key;
             return (
               <button
                 key={f.key}
-                data-cursor-hover
-                onClick={() => setFilter(f.key)}
-                className={
-                  active
-                    ? 'btn-pop cursor-pointer rounded-full px-[18px] py-2.5 text-[13.5px] font-semibold whitespace-nowrap transition-all'
-                    : 'glass cursor-pointer rounded-full px-[18px] py-2.5 text-[13.5px] font-medium whitespace-nowrap transition-all hover:scale-[1.03]'
-                }
-                style={active ? undefined : { color: 'var(--text-b)' }}
+                type="button"
+                onClick={() => {
+                  setFilter(f.key);
+                  setPreviewIdx(0);
+                }}
+                className="border px-3.5 py-2 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors"
+                style={{
+                  borderColor: 'var(--ink)',
+                  backgroundColor: isActive ? 'var(--ink)' : 'var(--paper)',
+                  color: isActive ? 'var(--paper)' : 'var(--ink)',
+                  boxShadow: isActive ? 'var(--hard-shadow-sm)' : 'none',
+                }}
               >
                 {t[f.labelKey]}
               </button>
             );
           })}
         </div>
-      )}
 
-      {loading ? (
-        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
-          {t.certLoading}
-        </div>
-      ) : error ? (
-        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
-          {t.certError}
-        </div>
-      ) : filtered.length === 0 ? (
-        <div className="glass rounded-[20px] p-10 text-center text-sm" style={{ color: 'var(--text-b)' }}>
-          {t.certEmpty}
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          <AnimatePresence mode="popLayout">
-            {displayed.map((c, i) => (
-              <CertCard key={c.title} cert={c} index={i} onOpen={setSelected} />
-            ))}
-          </AnimatePresence>
-        </div>
-      )}
+        {/* Loading / Error / Empty / Catalog Content */}
+        {loading ? (
+          <div className="ink-shadow mt-10 p-10 text-center font-mono text-xs uppercase" style={{ backgroundColor: 'var(--paper-alt)' }}>
+            {t.certLoading}
+          </div>
+        ) : error ? (
+          <div className="ink-shadow mt-10 p-10 text-center font-mono text-xs uppercase" style={{ backgroundColor: 'var(--paper-alt)' }}>
+            {t.certError}
+          </div>
+        ) : filtered.length === 0 ? (
+          <div className="ink-shadow mt-10 p-10 text-center font-mono text-xs uppercase" style={{ backgroundColor: 'var(--paper-alt)' }}>
+            {t.certEmpty}
+          </div>
+        ) : (
+          <div className="mt-10 grid grid-cols-1 items-start gap-10 lg:grid-cols-12">
+            {/* Left: Numbered Archival Catalog Rows (CERT-01 .. CERT-08) */}
+            <div className="border-t lg:col-span-7" style={{ borderColor: 'var(--ink)' }}>
+              {filtered.map((cert, idx) => {
+                const isSelectedPreview = activePreview?.title === cert.title;
+                const certCode = `CERT-${String(idx + 1).padStart(2, '0')}`;
 
-      {limit && filtered.length > limit && (
-        <div className="mt-12 flex justify-center">
-          <Link
-            to="/certifications"
-            data-cursor-hover
-            className="glass sheen inline-flex items-center gap-2 rounded-2xl px-6 py-3 text-sm font-semibold transition-transform hover:scale-105"
-            style={{ color: 'var(--accent)', border: '1px solid var(--accent-brd)' }}
-          >
-            {t.viewAllCerts} <ArrowRight size={16} />
-          </Link>
-        </div>
-      )}
+                return (
+                  <button
+                    key={cert.title}
+                    type="button"
+                    onMouseEnter={() => setPreviewIdx(idx)}
+                    onFocus={() => setPreviewIdx(idx)}
+                    onClick={() => {
+                      setPreviewIdx(idx);
+                      setSelectedCert(cert);
+                    }}
+                    className={`index-row group flex w-full flex-col gap-2 px-4 py-4 text-left sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:py-5 ${
+                      isSelectedPreview ? 'index-row-active' : ''
+                    }`}
+                  >
+                    <div className="flex items-start gap-4 sm:items-center">
+                      <span
+                        className="shrink-0 font-mono text-[11px] font-bold tracking-[0.12em] uppercase"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        {certCode}
+                      </span>
+                      <div>
+                        <h3 className="font-display-serif text-lg leading-snug font-bold sm:text-xl">
+                          {cert.title}
+                        </h3>
+                        <p className="index-muted mt-1 line-clamp-1 text-xs">
+                          {cert.desc?.[lang]}
+                        </p>
+                      </div>
+                    </div>
 
-      <CertModal cert={selected} onClose={() => setSelected(null)} />
+                    <div className="flex shrink-0 items-center gap-3 pl-16 sm:pl-0">
+                      <span
+                        className="index-badge border px-2 py-0.5 font-mono text-[10px] uppercase"
+                        style={{ borderColor: 'var(--ink)' }}
+                      >
+                        {cert.category}
+                      </span>
+                      <Eye size={15} className="shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right: Sticky Newspaper Clipping Preview Frame */}
+            <div className="lg:sticky lg:top-24 lg:col-span-5">
+              {activePreview && (
+                <div
+                  className="ink-shadow-lg relative p-5"
+                  style={{ backgroundColor: 'var(--paper-elevated)' }}
+                >
+                  <div className="masking-tape" aria-hidden="true" />
+
+                  <div
+                    className="flex items-center justify-between border-b pb-2.5 font-mono text-[10px] tracking-[0.14em] uppercase"
+                    style={{ borderColor: 'var(--ink)' }}
+                  >
+                    <span className="font-bold" style={{ color: 'var(--accent)' }}>
+                      CLIPPING // CERT-{String(previewIdx + 1).padStart(2, '0')}
+                    </span>
+                    <span style={{ color: 'var(--ink-muted)' }}>{activePreview.category}</span>
+                  </div>
+
+                  {/* Certificate Image Clipping Frame */}
+                  <div
+                    onClick={() => setSelectedCert(activePreview)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setSelectedCert(activePreview);
+                      }
+                    }}
+                    className="group relative mt-4 aspect-[4/3] w-full cursor-pointer overflow-hidden border"
+                    style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper-alt)' }}
+                  >
+                    {activePreview.image ? (
+                      <img
+                        src={activePreview.image}
+                        alt={activePreview.title}
+                        className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full items-center justify-center">
+                        <Award size={48} strokeWidth={1.3} />
+                      </div>
+                    )}
+                    <div
+                      className="absolute right-2.5 bottom-2.5 border px-2.5 py-1 font-mono text-[10px] font-semibold uppercase"
+                      style={{
+                        borderColor: 'var(--ink)',
+                        backgroundColor: 'var(--paper)',
+                        color: 'var(--ink)',
+                      }}
+                    >
+                      {lang === 'id' ? 'KLIK PERBESAR' : 'CLICK TO INSPECT'}
+                    </div>
+                  </div>
+
+                  <h3 className="font-display-serif mt-4 text-xl leading-snug font-bold">
+                    {activePreview.title}
+                  </h3>
+                  {activePreview.desc?.[lang] && (
+                    <p className="mt-2 text-[13px] leading-[1.65]" style={{ color: 'var(--ink-muted)' }}>
+                      {activePreview.desc[lang]}
+                    </p>
+                  )}
+
+                  <div className="mt-5 flex flex-wrap gap-2.5">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCert(activePreview)}
+                      className="ink-btn inline-flex h-10 flex-1 items-center justify-center gap-1.5 px-4 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase"
+                    >
+                      <Eye size={14} />
+                      <span>{lang === 'id' ? 'LIHAT DOKUMEN' : 'OPEN DOCUMENT'}</span>
+                    </button>
+                    {activePreview.driveUrl && (
+                      <a
+                        href={activePreview.driveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ink-btn-accent inline-flex h-10 items-center gap-1.5 px-4 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase"
+                      >
+                        <span>DRIVE</span>
+                        <ArrowUpRight size={13} />
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <CertModal cert={selectedCert} onClose={() => setSelectedCert(null)} />
     </section>
   );
 }

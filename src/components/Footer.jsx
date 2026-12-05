@@ -1,110 +1,64 @@
 import { ArrowUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
 import { social } from '../data/social';
 
 export default function Footer() {
-  const { t } = useLang();
+  const { lang } = useLang();
 
-  const nav = [
-    ['about', t.navAbout],
-    ['works', t.navWorks],
-    ['contact', t.navContact],
-  ];
-  const socials = [
-    ['GitHub', social.github, true],
-    ['LinkedIn', social.linkedin, true],
-    ['Email', `mailto:${social.email}`, false],
-  ];
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <footer className="relative z-[2] overflow-hidden">
-      {/* giant hollow watermark peeking from the bottom */}
-      <div
-        aria-hidden="true"
-        className="text-outline pointer-events-none absolute inset-x-0 -bottom-[0.28em] text-center font-alt font-extrabold whitespace-nowrap select-none"
-        style={{ fontSize: 'clamp(90px,17vw,240px)', letterSpacing: '4px', opacity: 0.5, lineHeight: 1 }}
-      >
-        IVANKA
-      </div>
-
-      <div className="relative mx-auto max-w-[1180px] px-6 pb-[90px]">
-        <div className="glow-hairline" />
-
-        <div className="grid grid-cols-1 gap-10 pt-12 pb-14 min-[861px]:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-2.5 font-heading font-bold">
-              <span className="text-[21px]" style={{ color: 'var(--text-h)' }}>
-                MISM
-              </span>
-              <span aria-hidden="true" className="text-[9px]" style={{ color: 'var(--accent)' }}>
-                ✦
-              </span>
-              <span className="font-alt text-[16px] tracking-[3px]" style={{ color: 'var(--text-h)' }}>
-                Ivanka
-              </span>
-            </div>
-            <p className="mt-4 max-w-[280px] text-[13.5px] leading-[1.7]" style={{ color: 'var(--text-b)' }}>
-              {t.heroDesc}
-            </p>
+    <footer
+      className="relative overflow-hidden border-t pt-8 pb-4"
+      style={{ borderColor: 'var(--ink)', backgroundColor: 'var(--paper)', color: 'var(--ink)' }}
+    >
+      <div className="mx-auto max-w-[1380px] px-5 sm:px-8">
+        {/* Colophon Utility Row */}
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 font-mono text-[10px] tracking-[0.14em] uppercase sm:text-[11px]">
+          <div className="flex flex-wrap items-center gap-5">
+            <Link to="/" className="hover:text-[var(--accent)] hover:underline">
+              HOME
+            </Link>
+            <Link to="/works" className="hover:text-[var(--accent)] hover:underline">
+              {lang === 'id' ? 'SEMUA KARYA' : 'ALL WORKS'}
+            </Link>
+            <Link to="/certifications" className="hover:text-[var(--accent)] hover:underline">
+              {lang === 'id' ? 'SERTIFIKASI' : 'CERTIFICATIONS'}
+            </Link>
+            <a
+              href={social.cv}
+              download="CV_MuhammadIfanSidiqMaulanaa_ATS.pdf"
+              className="hover:text-[var(--accent)] hover:underline"
+            >
+              CV (.PDF)
+            </a>
           </div>
 
-          <div>
-            <div className="mb-4 font-mono text-[11px] tracking-[2.5px] uppercase" style={{ color: 'var(--accent)' }}>
-              Menu
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {nav.map(([id, label]) => (
-                <a
-                  key={id}
-                  data-cursor-hover
-                  href={`#${id}`}
-                  className="w-fit text-[14px] transition-colors hover:!text-[var(--accent)]"
-                  style={{ color: 'var(--text-b)' }}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-4 font-mono text-[11px] tracking-[2.5px] uppercase" style={{ color: 'var(--accent)' }}>
-              Connect
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {socials.map(([label, href, external]) => (
-                <a
-                  key={label}
-                  data-cursor-hover
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  className="w-fit text-[14px] transition-colors hover:!text-[var(--accent)]"
-                  style={{ color: 'var(--text-b)' }}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={scrollToTop}
+            aria-label="Scroll back to top"
+            className="ink-btn inline-flex h-9 items-center gap-1.5 px-3 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase"
+          >
+            <span>{lang === 'id' ? 'KE ATAS' : 'BACK TO TOP'}</span>
+            <ArrowUp size={13} />
+          </button>
         </div>
 
+        {/* Giant Full-Width Editorial Wordmark Colophon (mirrors alhadad.dev video 00:50-00:54) */}
         <div
-          className="flex flex-wrap items-center justify-between gap-4 pt-6"
-          style={{ borderTop: '1px solid var(--glass-brd)' }}
+          aria-hidden="true"
+          className="font-display-serif w-full text-center font-black uppercase leading-[0.82] select-none"
+          style={{
+            fontSize: 'clamp(2.9rem, 11.4vw, 10.6rem)',
+            letterSpacing: '-0.035em',
+            color: 'var(--ink)',
+          }}
         >
-          <div className="text-[12.5px]" style={{ color: 'var(--text-dim)' }}>
-            © 2026 Muhammad Ifan Sidiq Maulana · {t.footerRights}
-          </div>
-          <button
-            data-cursor-hover
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            className="glass flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105"
-            style={{ color: 'var(--accent)' }}
-          >
-            <ArrowUp size={16} />
-          </button>
+          IFAN MAULANA
         </div>
       </div>
     </footer>
