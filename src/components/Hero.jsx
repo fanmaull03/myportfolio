@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { ArrowDownRight } from 'lucide-react';
+import { ArrowDownRight, Disc3, Pause, Play } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { social } from '../data/social';
+import { vinylAudio } from '../lib/vinylAudio';
 
 export default function Hero() {
   const { lang, t } = useLang();
   const sectionRef = useRef(null);
   const portraitWrapRef = useRef(null);
   const [cursor, setCursor] = useState({ x: 50, y: 45, active: false });
+  const [isPlaying, setIsPlaying] = useState(() => vinylAudio.isPlaying());
+
+  useEffect(() => vinylAudio.subscribe(setIsPlaying), []);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
@@ -80,7 +84,7 @@ export default function Hero() {
       <div className="relative mx-auto flex w-full max-w-[1380px] flex-1 flex-col justify-end px-4 pt-6 sm:px-8">
         {/* Giant Background Masthead Typography (z-10) */}
         <div
-          aria-label="Ifan Maulana"
+          aria-label="Maull Ifanka"
           className="hero-stagger pointer-events-none relative z-10 w-full select-none text-center"
         >
           <h1
@@ -91,7 +95,7 @@ export default function Hero() {
               color: 'var(--ink)',
             }}
           >
-            IFAN MAULANA
+            MAULL IFANKA
           </h1>
         </div>
 
@@ -118,12 +122,24 @@ export default function Hero() {
               ))}
             </div>
 
-            <div className="font-mono text-[10px] leading-relaxed tracking-[0.12em] uppercase" style={{ color: 'var(--ink-muted)' }}>
-              <div className="flex items-center gap-2">
-                <span className="inline-block h-2 w-2" style={{ backgroundColor: 'var(--accent)' }} />
-                <span>{t.status}</span>
+            <div className="space-y-3 font-mono text-[10px] leading-relaxed tracking-[0.12em] uppercase" style={{ color: 'var(--ink-muted)' }}>
+              <button
+                type="button"
+                onClick={() => vinylAudio.toggle()}
+                className="ink-btn inline-flex items-center gap-2 px-2.5 py-1.5 text-[10px] font-semibold tracking-[0.12em] uppercase"
+              >
+                <Disc3 size={13} className={isPlaying ? 'animate-vinyl-spin-fast' : ''} style={{ color: isPlaying ? 'var(--accent)' : 'currentColor' }} />
+                <span>{isPlaying ? 'NOW PLAYING · SIDE A' : 'PLAY VINYL TRACK'}</span>
+                {isPlaying ? <Pause size={11} /> : <Play size={11} />}
+              </button>
+
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="inline-block h-2 w-2" style={{ backgroundColor: 'var(--accent)' }} />
+                  <span>{t.status}</span>
+                </div>
+                <div className="mt-1">7°23&apos;S 109°21&apos;E // PURBALINGGA, ID</div>
               </div>
-              <div className="mt-1">7°23&apos;S 109°21&apos;E // PURBALINGGA, ID</div>
             </div>
           </div>
 

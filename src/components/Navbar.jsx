@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Download, Menu, Moon, Sun, X } from 'lucide-react';
+import { Download, Menu, Moon, Sun, Volume2, VolumeX, X } from 'lucide-react';
 import { useLang } from '../context/LangContext';
 import { useTheme } from '../context/ThemeContext';
 import { social } from '../data/social';
 import { useScrolled } from '../hooks/useScrolled';
+import { vinylAudio } from '../lib/vinylAudio';
 
 const CHAPTERS = [
   { id: 'about', num: '01', en: 'ABOUT', idLabel: 'TENTANG' },
@@ -21,6 +22,9 @@ export default function Navbar() {
   const navigate = useNavigate();
   const [menuOpen, setMenuOpen] = useState(false);
   const [activeId, setActiveId] = useState('');
+  const [isPlaying, setIsPlaying] = useState(() => vinylAudio.isPlaying());
+
+  useEffect(() => vinylAudio.subscribe(setIsPlaying), []);
 
   // Observe active chapter on homepage
   useEffect(() => {
@@ -92,7 +96,7 @@ export default function Navbar() {
             className="group flex items-center gap-2.5 whitespace-nowrap"
           >
             <span className="font-display-serif text-xl font-black tracking-tight sm:text-2xl">
-              I.
+              M.
             </span>
             <span
               className="hidden font-mono text-[10px] font-medium tracking-[0.14em] uppercase sm:inline xl:text-[11px]"
@@ -100,7 +104,7 @@ export default function Navbar() {
             >
               VOL. 2026 //{' '}
               <span className="hidden lg:inline">MUHAMMAD IFAN SIDIQ MAULANA</span>
-              <span className="lg:hidden">IFAN MAULANA</span>
+              <span className="lg:hidden">MAULL IFANKA</span>
             </span>
           </Link>
 
@@ -135,8 +139,18 @@ export default function Navbar() {
             })}
           </nav>
 
-          {/* Right: Bilingual Toggle, Darkroom Toggle & CV Download */}
+          {/* Right: Vinyl Audio Toggle, Darkroom Toggle, Bilingual Toggle & CV Download */}
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => vinylAudio.toggle()}
+              aria-label={isPlaying ? 'Pause vinyl audio' : 'Play vinyl audio'}
+              title={isPlaying ? 'Pause Vinyl Audio' : 'Play Vinyl Audio'}
+              className={`flex h-9 w-9 items-center justify-center ${isPlaying ? 'ink-btn-accent' : 'ink-btn'}`}
+            >
+              {isPlaying ? <Volume2 size={15} /> : <VolumeX size={15} />}
+            </button>
+
             <button
               type="button"
               onClick={toggleTheme}

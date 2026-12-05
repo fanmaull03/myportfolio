@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
+import { vinylAudio } from '../lib/vinylAudio';
 
 export default function LoadingScreen({ onEnter }) {
   const [progress, setProgress] = useState(0);
@@ -8,6 +9,11 @@ export default function LoadingScreen({ onEnter }) {
   const curtainTopRef = useRef(null);
   const tonearmRef = useRef(null);
   const vinylRef = useRef(null);
+
+  // Preload vinyl track while turntable spins up
+  useEffect(() => {
+    vinylAudio.ensureAudio();
+  }, []);
 
   // Lock page scroll while preloader is visible
   useEffect(() => {
@@ -62,6 +68,7 @@ export default function LoadingScreen({ onEnter }) {
 
   const handleEnter = useCallback(() => {
     if (phase !== 'ready') return;
+    vinylAudio.start();
     setPhase('welcome');
 
     const ctx = gsap.context(() => {
@@ -328,7 +335,7 @@ export default function LoadingScreen({ onEnter }) {
         >
           <div className="flex flex-wrap gap-8 sm:gap-14">
             <div>
-              <div className="font-semibold">IFAN MAULANA</div>
+              <div className="font-semibold">MAULL IFANKA</div>
               <div style={{ color: 'var(--ink-muted)' }}>PERSONAL ARCHIVE</div>
             </div>
             <div>

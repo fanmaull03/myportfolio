@@ -58,7 +58,7 @@ export default function Footer() {
             color: 'var(--ink)',
           }}
         >
-          IFAN MAULANA
+          MAULL IFANKA
         </div>
       </div>
     </footer>
