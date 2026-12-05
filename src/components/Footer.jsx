@@ -1,111 +1,59 @@
 import { ArrowUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import { social } from '../data/social';
 
 export default function Footer() {
   const { t } = useLang();
 
-  const nav = [
-    ['about', t.navAbout],
-    ['works', t.navWorks],
-    ['contact', t.navContact],
-  ];
-  const socials = [
-    ['GitHub', social.github, true],
-    ['LinkedIn', social.linkedin, true],
-    ['Email', `mailto:${social.email}`, false],
-  ];
+  const scrollTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   return (
-    <footer className="relative z-[2] overflow-hidden">
-      {/* giant hollow watermark peeking from the bottom */}
-      <div
-        aria-hidden="true"
-        className="text-outline pointer-events-none absolute inset-x-0 -bottom-[0.28em] text-center font-alt font-extrabold whitespace-nowrap select-none"
-        style={{ fontSize: 'clamp(90px,17vw,240px)', letterSpacing: '4px', opacity: 0.5, lineHeight: 1 }}
-      >
-        IVANKA
-      </div>
-
-      <div className="relative mx-auto max-w-[1180px] px-6 pb-[90px]">
-        <div className="glow-hairline" />
-
-        <div className="grid grid-cols-1 gap-10 pt-12 pb-14 min-[861px]:grid-cols-3">
-          <div>
-            <div className="flex items-center gap-2.5 font-heading font-bold">
-              <span className="text-[21px]" style={{ color: 'var(--text-h)' }}>
-                MISM
-              </span>
-              <span aria-hidden="true" className="text-[9px]" style={{ color: 'var(--accent)' }}>
-                ✦
-              </span>
-              <span className="font-alt text-[16px] tracking-[3px]" style={{ color: 'var(--text-h)' }}>
-                Ivanka
-              </span>
-            </div>
-            <p className="mt-4 max-w-[280px] text-[13.5px] leading-[1.7]" style={{ color: 'var(--text-b)' }}>
-              {t.heroDesc}
-            </p>
+    <footer
+      className="border-t px-5 pt-10 pb-8 sm:px-10"
+      style={{ backgroundColor: 'var(--paper)', borderColor: 'var(--line)', color: 'var(--ink)' }}
+    >
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 font-mono text-[11px] font-semibold tracking-[0.12em] uppercase">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/works" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-[var(--accent-text)]">
+              /WORKS
+            </Link>
+            <Link to="/certifications" className="inline-flex min-h-[44px] items-center underline underline-offset-4 hover:text-[var(--accent-text)]">
+              /CERTIFICATIONS
+            </Link>
           </div>
 
-          <div>
-            <div className="mb-4 font-mono text-[11px] tracking-[2.5px] uppercase" style={{ color: 'var(--accent)' }}>
-              Menu
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {nav.map(([id, label]) => (
-                <a
-                  key={id}
-                  data-cursor-hover
-                  href={`#${id}`}
-                  className="w-fit text-[14px] transition-colors hover:!text-[var(--accent)]"
-                  style={{ color: 'var(--text-b)' }}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <div className="mb-4 font-mono text-[11px] tracking-[2.5px] uppercase" style={{ color: 'var(--accent)' }}>
-              Connect
-            </div>
-            <div className="flex flex-col gap-2.5">
-              {socials.map(([label, href, external]) => (
-                <a
-                  key={label}
-                  data-cursor-hover
-                  href={href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  className="w-fit text-[14px] transition-colors hover:!text-[var(--accent)]"
-                  style={{ color: 'var(--text-b)' }}
-                >
-                  {label}
-                </a>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        <div
-          className="flex flex-wrap items-center justify-between gap-4 pt-6"
-          style={{ borderTop: '1px solid var(--glass-brd)' }}
-        >
-          <div className="text-[12.5px]" style={{ color: 'var(--text-dim)' }}>
-            © 2026 Muhammad Ifan Sidiq Maulana · {t.footerRights}
-          </div>
           <button
-            data-cursor-hover
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            className="glass flex h-11 w-11 items-center justify-center rounded-full transition-transform hover:scale-105"
-            style={{ color: 'var(--accent)' }}
+            type="button"
+            onClick={scrollTop}
+            className="print-border inline-flex min-h-[44px] items-center gap-2 px-4 transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            style={{ backgroundColor: 'var(--paper-alt)' }}
           >
-            <ArrowUp size={16} />
+            <span>TOP</span>
+            <ArrowUp size={14} />
           </button>
         </div>
+
+        {/* Full-bleed closing masthead */}
+        <p
+          className="font-editorial text-center font-black uppercase select-none"
+          style={{
+            fontSize: 'clamp(2.8rem, 11.4vw, 10.6rem)',
+            lineHeight: 0.88,
+            color: 'var(--ink)',
+          }}
+        >
+          MAULL IFANKA
+        </p>
+
+        <p
+          className="mt-4 text-center font-mono text-[10px] tracking-[0.14em] uppercase"
+          style={{ color: 'var(--ink-muted)' }}
+        >
+          © 2026 MUHAMMAD IFAN SIDIQ MAULANA · {t.footerRights}
+        </p>
       </div>
     </footer>
   );

@@ -1,201 +1,212 @@
 import { AnimatePresence, motion } from 'framer-motion';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Download, Menu, Moon, Sun, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useTheme } from '../context/ThemeContext';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useLang } from '../context/LangContext';
-import { useScrolled } from '../hooks/useScrolled';
+import { useTheme } from '../context/ThemeContext';
 import { social } from '../data/social';
-import Magnetic from './Magnetic';
-import { FlagID, FlagUS } from './FlagIcon';
-
-function Logo() {
-  return (
-    <Link to="/" data-cursor-hover className="flex items-center gap-2.5 font-heading font-bold">
-      <span className="text-[19px] tracking-[.5px]" style={{ color: 'var(--text-h)' }}>
-        MISM
-      </span>
-      <span aria-hidden="true" className="text-[9px]" style={{ color: 'var(--accent)' }}>
-        ✦
-      </span>
-      <span className="font-alt text-[15px] tracking-[3px]" style={{ color: 'var(--text-h)' }}>
-        Ivanka
-      </span>
-    </Link>
-  );
-}
 
 export default function Navbar() {
+  const { lang, t, toggleLang, isSwitching } = useLang();
   const { theme, toggleTheme } = useTheme();
-  const { lang, t, toggleLang } = useLang();
-  const scrolled = useScrolled(40);
-  const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+  const navigate = useNavigate();
 
-  const links = [
-    ['about', t.navAbout],
-    ['works', t.navWorks],
-    ['contact', t.navContact],
+  const isHome = location.pathname === '/';
+
+  const chapterLinks = [
+    { id: 'about', num: '01.', label: t.navAbout.toUpperCase() },
+    { id: 'works', num: '02.', label: t.navWorks.toUpperCase() },
+    { id: 'index', num: '03.', label: t.navIndex.toUpperCase() },
+    { id: 'contact', num: '04.', label: t.navContact.toUpperCase() },
   ];
 
   useEffect(() => {
-    document.body.style.overflow = open ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setMenuOpen(false);
     };
-  }, [open]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
+  const handleJump = (id) => {
+    setMenuOpen(false);
+    if (!isHome) {
+      navigate('/');
+      setTimeout(() => {
+        document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      }, 150);
+      return;
+    }
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
 
   return (
-    <>
-      <motion.nav
-        animate={{
-          padding: scrolled ? '9px 18px' : '13px 20px',
-          top: scrolled ? 10 : 16,
-          scale: scrolled ? 0.97 : 1,
-        }}
-        transition={{ duration: 0.35, ease: 'easeOut' }}
-        className={`glass-deep glass-navbar ${scrolled ? 'glass-navbar-scrolled' : ''} fixed left-1/2 z-[200] flex -translate-x-1/2 items-center justify-between rounded-[20px]`}
-        style={{ width: 'min(1180px,92vw)' }}
-      >
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-6 bottom-0 h-px"
-          style={{ background: 'var(--glass-brd)' }}
-        />
+    <header
+      className="fixed top-0 right-0 left-0 z-[200] border-b"
+      style={{
+        backgroundColor: 'var(--paper)',
+        borderColor: 'var(--line)',
+        color: 'var(--ink)',
+      }}
+    >
+      <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+        {/* Left Masthead Metadata */}
+        <Link
+          to="/"
+          onClick={() => {
+            if (isHome) window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
+          style={{ color: 'var(--ink)' }}
+          className="inline-flex min-h-[44px] min-w-0 items-center font-mono text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors hover:text-[var(--accent-text)]"
+        >
+          <span className="hidden xl:inline">VOL. 2026 // MUHAMMAD IFAN SIDIQ MAULANA</span>
+          <span className="hidden sm:inline xl:hidden">VOL. 2026 // MAULL IFANKA</span>
+          <span className="sm:hidden">VOL.26 // MAULL IFANKA</span>
+        </Link>
 
-        <Logo />
-
-        <div className="hidden items-center gap-2 min-[861px]:flex">
-          {links.map(([id, label], i) => (
-            <a
-              key={id}
-              data-cursor-hover
-              href={`#${id}`}
-              className="nav-link rounded-xl px-[15px] py-2 text-sm font-medium transition-colors"
-              style={{ color: 'var(--text-b)' }}
+        {/* Center Editorial Chapter Index */}
+        <nav
+          aria-label="Chapter navigation"
+          className="hidden items-center gap-1 transition-opacity duration-200 lg:flex"
+          style={{ opacity: isSwitching ? 0.35 : 1 }}
+        >
+          {chapterLinks.map((ch) => (
+            <button
+              key={ch.id}
+              type="button"
+              onClick={() => handleJump(ch.id)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 px-3 font-mono text-[11px] font-medium tracking-[0.1em] uppercase transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
             >
-              <span className="mr-1.5 font-mono text-[10px]" style={{ color: 'var(--accent)' }}>
-                0{i + 1}
-              </span>
-              {label}
-            </a>
+              <span style={{ color: 'var(--accent-text)' }}>{ch.num}</span>
+              <span>{ch.label}</span>
+            </button>
           ))}
-        </div>
+        </nav>
 
-        <div className="flex items-center gap-2.5">
+        {/* Right Utility Actions */}
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           <button
-            data-cursor-hover
+            type="button"
             onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="glass flex h-[38px] w-[38px] items-center justify-center rounded-xl transition-transform hover:scale-105"
-            style={{ color: 'var(--text-b)' }}
+            aria-label={theme === 'dark' ? 'Switch to Paper theme' : 'Switch to Darkroom theme'}
+            title={theme === 'dark' ? 'Paper Mode' : 'Darkroom Mode'}
+            style={{ color: 'var(--ink)', backgroundColor: 'var(--paper)' }}
+            className="print-border inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
           >
-            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+            {theme === 'dark' ? <Sun size={16} strokeWidth={1.75} /> : <Moon size={16} strokeWidth={1.75} />}
           </button>
+
           <button
-            data-cursor-hover
+            type="button"
             onClick={toggleLang}
-            aria-label="Toggle language"
-            className="glass flex h-[38px] w-[38px] items-center justify-center rounded-xl transition-transform hover:scale-105"
+            aria-label={lang === 'id' ? 'Switch language to English' : 'Ganti bahasa ke Indonesia'}
+            style={{ color: 'var(--ink)', backgroundColor: 'var(--paper)' }}
+            className="print-border relative inline-flex min-h-[44px] min-w-[44px] items-center justify-center overflow-hidden px-2 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
           >
-            {lang === 'id' ? <FlagID size={20} /> : <FlagUS size={20} />}
+            <AnimatePresence mode="wait" initial={false}>
+              <motion.span
+                key={lang}
+                initial={{ y: 8, opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={{ y: -8, opacity: 0 }}
+                transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                className="inline-block"
+              >
+                {lang === 'id' ? 'EN' : 'ID'}
+              </motion.span>
+            </AnimatePresence>
           </button>
-          <Magnetic
-            data-cursor-hover
-            href={`mailto:${social.email}`}
-            className="btn-pop sheen hidden h-[38px] cursor-pointer rounded-xl px-[18px] text-sm leading-[38px] font-semibold min-[861px]:block"
+
+          <a
+            href={social.cv}
+            target="_blank"
+            rel="noopener noreferrer"
+            download
+            className="print-border hidden min-h-[44px] items-center gap-2 px-3.5 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase whitespace-nowrap transition-transform hover:-translate-y-0.5 sm:inline-flex"
+            style={{ backgroundColor: 'var(--ink)', color: 'var(--paper)' }}
           >
-            {t.hireMe}
-          </Magnetic>
+            <Download size={14} strokeWidth={1.8} />
+            <span>{t.cta3}</span>
+          </a>
+
           <button
-            data-cursor-hover
-            onClick={() => setOpen(true)}
-            aria-label="Open menu"
-            className="glass flex h-[38px] w-[38px] items-center justify-center rounded-xl min-[861px]:hidden"
-            style={{ color: 'var(--text-h)' }}
+            type="button"
+            onClick={() => setMenuOpen((o) => !o)}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-editorial-menu"
+            aria-label={menuOpen ? t.closeLabel : t.menuLabel}
+            className="print-border inline-flex min-h-[44px] items-center gap-1.5 px-3 font-mono text-[11px] font-semibold tracking-[0.1em] uppercase lg:hidden"
+            style={{
+              backgroundColor: menuOpen ? 'var(--ink)' : 'var(--paper-alt)',
+              color: menuOpen ? 'var(--paper)' : 'var(--ink)',
+            }}
           >
-            <Menu size={17} />
+            {menuOpen ? <X size={15} /> : <Menu size={15} />}
+            <span>{menuOpen ? t.closeLabel : t.menuLabel}</span>
           </button>
         </div>
-      </motion.nav>
+      </div>
 
-      {/* fullscreen mobile menu */}
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.35 }}
-            className="fixed inset-0 z-[400] flex flex-col px-8 pt-6 pb-10"
-            style={{ background: 'var(--card-solid)' }}
-          >
-            <div className="flex items-center justify-between">
-              <Logo />
+      {/* Mobile Editorial Menu Drawer */}
+      {menuOpen && (
+        <div
+          id="mobile-editorial-menu"
+          className="border-t px-5 py-6 lg:hidden"
+          style={{ backgroundColor: 'var(--paper)', borderColor: 'var(--line)' }}
+        >
+          <nav aria-label="Mobile chapters" className="divide-y" style={{ borderColor: 'var(--line-soft)' }}>
+            {chapterLinks.map((ch) => (
               <button
-                data-cursor-hover
-                onClick={() => setOpen(false)}
-                aria-label="Close menu"
-                className="glass flex h-[42px] w-[42px] items-center justify-center rounded-xl"
-                style={{ color: 'var(--text-h)' }}
+                key={ch.id}
+                type="button"
+                onClick={() => handleJump(ch.id)}
+                className="flex min-h-[48px] w-full items-center justify-between py-2.5 text-left font-mono text-xs font-semibold tracking-[0.12em] uppercase"
               >
-                <X size={18} />
+                <span>
+                  <span className="mr-2" style={{ color: 'var(--accent-text)' }}>
+                    {ch.num}
+                  </span>
+                  {ch.label}
+                </span>
+                <span>→</span>
               </button>
-            </div>
+            ))}
+          </nav>
 
-            <div className="mt-16 flex flex-col gap-2">
-              {links.map(([id, label], i) => (
-                <motion.a
-                  key={id}
-                  href={`#${id}`}
-                  onClick={() => setOpen(false)}
-                  initial={{ opacity: 0, y: 26 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.55, delay: 0.12 + i * 0.09, ease: [0.16, 1, 0.3, 1] }}
-                  className="group flex items-baseline gap-4 border-b py-5"
-                  style={{ borderColor: 'var(--glass-brd)' }}
-                >
-                  <span className="font-mono text-[12px]" style={{ color: 'var(--accent)' }}>
-                    0{i + 1}
-                  </span>
-                  <span
-                    className="font-heading text-[40px] font-bold tracking-[-1px] transition-colors"
-                    style={{ color: 'var(--text-h)' }}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="ml-auto font-alt text-2xl opacity-0 transition-opacity group-hover:opacity-100"
-                    style={{ color: 'var(--accent)' }}
-                  >
-                    →
-                  </span>
-                </motion.a>
-              ))}
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ delay: 0.45 }}
-              className="mt-auto flex flex-wrap items-center justify-between gap-4"
+          <div className="mt-5 flex flex-wrap gap-2.5 border-t pt-5" style={{ borderColor: 'var(--line-soft)' }}>
+            <Link
+              to="/works"
+              onClick={() => setMenuOpen(false)}
+              className="print-border inline-flex min-h-[44px] items-center px-4 font-mono text-[11px] font-semibold uppercase"
+              style={{ backgroundColor: 'var(--paper-alt)' }}
             >
-              <div className="flex gap-5 text-sm" style={{ color: 'var(--text-b)' }}>
-                <a href={social.github} target="_blank" rel="noopener noreferrer">
-                  GitHub
-                </a>
-                <a href={social.linkedin} target="_blank" rel="noopener noreferrer">
-                  LinkedIn
-                </a>
-                <a href={`mailto:${social.email}`}>Email</a>
-              </div>
-              <a href={`mailto:${social.email}`} className="btn-pop sheen rounded-xl px-5 py-3 text-sm font-semibold">
-                {t.hireMe}
-              </a>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+              /WORKS
+            </Link>
+            <Link
+              to="/certifications"
+              onClick={() => setMenuOpen(false)}
+              className="print-border inline-flex min-h-[44px] items-center px-4 font-mono text-[11px] font-semibold uppercase"
+              style={{ backgroundColor: 'var(--paper-alt)' }}
+            >
+              /CERTIFICATIONS
+            </Link>
+            <a
+              href={social.cv}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="print-border inline-flex min-h-[44px] items-center gap-2 px-4 font-mono text-[11px] font-semibold uppercase"
+              style={{ backgroundColor: 'var(--ink)', color: 'var(--paper)' }}
+            >
+              <Download size={14} />
+              <span>{t.cta3}</span>
+            </a>
+          </div>
+        </div>
+      )}
+    </header>
   );
 }

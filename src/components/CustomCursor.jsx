@@ -50,8 +50,8 @@ export default function CustomCursor() {
           height: 38,
           borderWidth: 1.5,
           borderStyle: 'solid',
-          borderColor: hovering ? '#22d3ee' : 'rgba(167,139,250,.6)',
-          background: hovering ? 'rgba(34,211,238,.15)' : 'transparent',
+          borderColor: hovering ? '#22D3EE' : 'rgba(139,92,246,.8)',
+          background: hovering ? 'rgba(34,211,238,.18)' : 'transparent',
           opacity: visible ? 1 : 0,
           scale: hovering ? 1.7 : 1,
         }}
@@ -65,10 +65,9 @@ export default function CustomCursor() {
           y: my,
           translateX: '-50%',
           translateY: '-50%',
-          width: 6,
-          height: 6,
-          background: hovering ? '#22d3ee' : '#f472b6',
-          boxShadow: '0 0 10px rgba(244,114,182,.7)',
+          width: 7,
+          height: 7,
+          background: hovering ? '#22D3EE' : '#EC4899',
           opacity: visible ? 1 : 0,
         }}
         transition={{ opacity: { duration: 0.3 } }}

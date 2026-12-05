@@ -1,234 +1,217 @@
-import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, ExternalLink, X } from 'lucide-react';
-import { SiGithub } from 'react-icons/si';
+import { ChevronLeft, ChevronRight, ExternalLink, FileText, GitBranch, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLang } from '../context/LangContext';
-import { categoryIconFor } from '../lib/projectIcons';
 
-// Rendered via a portal so this fixed overlay always covers the true
-// viewport, even though it's mounted inside a Framer Motion section
-// whose whileInView transform would otherwise become its containing block.
-export default function ProjectModal({ project, onClose }) {
+export default function ProjectModal({ project, archiveCode = 'ARCHIVE #01', onClose }) {
   const { t, lang } = useLang();
+  const [index, setIndex] = useState(0);
   const [imgOk, setImgOk] = useState(true);
-  const [slide, setSlide] = useState(0);
+  const images = project?.images ?? [];
 
   useEffect(() => {
+    setIndex(0);
     setImgOk(true);
-    setSlide(0);
   }, [project]);
 
   useEffect(() => {
     if (!project) return;
     document.body.style.overflow = 'hidden';
-    const onKey = (e) => e.key === 'Escape' && onClose();
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (images.length > 1 && e.key === 'ArrowRight') {
+        setImgOk(true);
+        setIndex((i) => (i + 1) % images.length);
+      }
+      if (images.length > 1 && e.key === 'ArrowLeft') {
+        setImgOk(true);
+        setIndex((i) => (i - 1 + images.length) % images.length);
+      }
+    };
     window.addEventListener('keydown', onKey);
     return () => {
       document.body.style.overflow = '';
       window.removeEventListener('keydown', onKey);
     };
-  }, [project, onClose]);
+  }, [project, onClose, images.length]);
 
-  const Icon = project ? categoryIconFor(project.cats) : null;
+  if (!project) return null;
 
   return createPortal(
-    <AnimatePresence>
-      {project && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.25 }}
-          onClick={onClose}
-          className="fixed inset-0 z-[500] flex items-center justify-center bg-black/75 p-4"
+    <div
+      onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="project-spec-title"
+      className="fixed inset-0 z-[500] flex items-center justify-center bg-black/70 p-4 sm:p-6"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="print-border print-shadow-lg max-h-[90vh] w-full max-w-[780px] overflow-y-auto"
+        style={{ backgroundColor: 'var(--paper)', color: 'var(--ink)' }}
+      >
+        {/* Print Spec Sheet Top Strip */}
+        <div
+          className="flex items-start justify-between gap-4 border-b px-5 py-4 sm:px-7"
+          style={{ backgroundColor: 'var(--paper-alt)', borderColor: 'var(--line)' }}
         >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.94, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.94, y: 20 }}
-            transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="glass-deep glass-modal relative max-h-[88vh] w-full max-w-[640px] overflow-y-auto rounded-[16px]"
-          >
-            {/* accent hairline along the top edge */}
-            <span
-              aria-hidden="true"
-              className="absolute inset-x-0 top-0 h-[2px]"
-              style={{ background: 'var(--accent)' }}
-            />
-
-            <div
-              className="relative p-6"
-              style={{
-                background: 'var(--accent-bg)',
-                borderBottom: '1px solid var(--glass-brd)',
-              }}
+          <div>
+            <p
+              className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase"
+              style={{ color: 'var(--accent-text)' }}
             >
-              <button
-                data-cursor-hover
-                onClick={onClose}
-                aria-label="Close"
-                className="glass absolute top-4 right-4 flex h-9 w-9 items-center justify-center rounded-full transition-transform hover:scale-105"
-                style={{ color: 'var(--text-h)' }}
-              >
-                <X size={17} />
-              </button>
+              SPEC SHEET // {archiveCode}
+            </p>
+            <h2
+              id="project-spec-title"
+              className="font-editorial mt-1 text-2xl leading-tight font-bold sm:text-3xl"
+            >
+              {project.title}
+            </h2>
+          </div>
 
-              <div className="flex items-start gap-3 pr-12">
-                <div
-                  className="flex h-11 w-11 flex-shrink-0 items-center justify-center rounded-2xl"
-                  style={{
-                    background: 'var(--accent-bg)',
-                    border: '1px solid var(--glass-brd)',
-                  }}
-                >
-                  {Icon && <Icon size={20} style={{ color: 'var(--text-b)' }} />}
-                </div>
-                <h2
-                  className="font-heading text-2xl leading-tight font-bold"
-                  style={{ color: 'var(--text-h)' }}
-                >
-                  {project.title}
-                </h2>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label={t.closeLabel}
+            className="print-border inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center transition-colors hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            style={{ backgroundColor: 'var(--paper)' }}
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 sm:p-7">
+          {/* Screenshot Gallery */}
+          {imgOk && images[index] ? (
+            <div className="print-border overflow-hidden bg-[#151412]">
+              <div className="relative flex h-[240px] items-center justify-center sm:h-[380px]">
+                <img
+                  src={images[index]}
+                  alt={`${project.title} screenshot ${index + 1}`}
+                  onError={() => setImgOk(false)}
+                  className="h-full w-full object-contain"
+                />
               </div>
 
-              <div className="mt-4 flex flex-wrap gap-[7px]">
-                {project.tech.map((tc) => (
-                  <span
-                    key={tc}
-                    className="rounded-lg px-2.5 py-[5px] font-mono text-[11.5px]"
-                    style={{
-                      color: 'var(--text-h)',
-                      background: 'var(--accent-bg)',
-                      border: '1px solid var(--glass-brd)',
-                    }}
-                  >
-                    {tc}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            <div className="p-6">
-              {imgOk && project.images?.length > 0 ? (
-                <div className="relative">
-                  <div
-                    className="relative h-[360px] w-full overflow-hidden rounded-2xl"
-                    style={{
-                      border: '1px solid var(--glass-brd)',
-                      background: 'var(--accent-bg)',
-                    }}
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      <motion.img
-                        key={project.images[slide]}
-                        src={project.images[slide]}
-                        alt={project.title}
-                        onError={() => setImgOk(false)}
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                        className="absolute inset-0 h-full w-full object-contain"
-                      />
-                    </AnimatePresence>
-                  </div>
-
-                  {project.images.length > 1 && (
-                    <>
-                      <button
-                        data-cursor-hover
-                        onClick={() => setSlide((s) => (s - 1 + project.images.length) % project.images.length)}
-                        aria-label="Previous image"
-                        className="glass absolute top-1/2 left-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full"
-                        style={{ color: 'var(--text-h)' }}
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <button
-                        data-cursor-hover
-                        onClick={() => setSlide((s) => (s + 1) % project.images.length)}
-                        aria-label="Next image"
-                        className="glass absolute top-1/2 right-2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full"
-                        style={{ color: 'var(--text-h)' }}
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                      <div className="mt-3 flex justify-center gap-2">
-                        {project.images.map((src, i) => (
-                          <button
-                            key={src}
-                            data-cursor-hover
-                            onClick={() => setSlide(i)}
-                            aria-label={`Go to image ${i + 1}`}
-                            className="h-2 rounded-full transition-all"
-                            style={{
-                              width: i === slide ? 18 : 8,
-                              background: i === slide ? 'var(--accent)' : 'var(--line)',
-                            }}
-                          />
-                        ))}
-                      </div>
-                    </>
-                  )}
-                </div>
-              ) : (
+              {images.length > 1 && (
                 <div
-                  className="flex h-[180px] items-center justify-center rounded-2xl"
-                  style={{
-                    background: 'var(--accent-bg)',
-                    border: '1px solid var(--glass-brd)',
-                  }}
+                  className="flex items-center justify-between border-t px-3 py-2"
+                  style={{ backgroundColor: 'var(--paper-alt)', borderColor: 'var(--line)' }}
                 >
-                  <span
-                    className="text-gradient font-alt text-3xl font-extrabold"
-                    style={{ letterSpacing: '-1px' }}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImgOk(true);
+                      setIndex((i) => (i - 1 + images.length) % images.length);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1 px-2 font-mono text-xs font-semibold uppercase hover:text-[var(--accent-text)]"
                   >
-                    {project.title}
+                    <ChevronLeft size={16} />
+                    <span>PREV</span>
+                  </button>
+                  <span className="font-mono text-xs font-semibold">
+                    FIG. {String(index + 1).padStart(2, '0')} / {String(images.length).padStart(2, '0')}
                   </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImgOk(true);
+                      setIndex((i) => (i + 1) % images.length);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1 px-2 font-mono text-xs font-semibold uppercase hover:text-[var(--accent-text)]"
+                  >
+                    <span>NEXT</span>
+                    <ChevronRight size={16} />
+                  </button>
                 </div>
               )}
-
-              <div
-                className="mt-6 mb-2 flex items-center gap-3 font-mono text-[12px] tracking-[2px] uppercase"
-                style={{ color: 'var(--accent)' }}
-              >
-                <span aria-hidden="true" className="inline-block h-px w-7" style={{ background: 'var(--accent-brd)' }} />
-                {t.aboutProject}
-              </div>
-              <p className="text-[15px] leading-[1.75]" style={{ color: 'var(--text-b)' }}>
-                {project.desc[lang]}
-              </p>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <a
-                  data-cursor-hover
-                  href={project.demoUrl || project.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-pop sheen inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold"
-                >
-                  <ExternalLink size={15} /> {t.viewLive}
-                </a>
-                {project.githubUrl && (
-                  <a
-                    data-cursor-hover
-                    href={project.githubUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="glass sheen inline-flex items-center gap-2 rounded-2xl px-5 py-3 text-sm font-semibold"
-                    style={{ color: 'var(--text-h)' }}
-                  >
-                    <SiGithub size={15} /> GitHub
-                  </a>
-                )}
-              </div>
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>,
+          ) : (
+            <div
+              className="print-border flex h-[190px] flex-col items-center justify-center gap-2 p-6 text-center"
+              style={{ backgroundColor: 'var(--paper-alt)', color: 'var(--ink-muted)' }}
+            >
+              <FileText size={30} strokeWidth={1.5} />
+              <span className="font-mono text-xs tracking-[0.12em] uppercase">{t.noPreview}</span>
+            </div>
+          )}
+
+          {/* Tech Stamps */}
+          <div className="mt-5 flex flex-wrap gap-2">
+            {project.tech.map((tc) => (
+              <span
+                key={tc}
+                className="print-border px-2.5 py-1 font-mono text-[11px] font-medium uppercase"
+                style={{ backgroundColor: 'var(--paper-alt)' }}
+              >
+                {tc}
+              </span>
+            ))}
+          </div>
+
+          {/* Description */}
+          <div className="mt-6 border-t pt-5" style={{ borderColor: 'var(--line-soft)' }}>
+            <p
+              className="font-mono text-[11px] font-semibold tracking-[0.14em] uppercase"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              {t.aboutProject}
+            </p>
+            <p className="mt-2.5 text-[15px] leading-[1.8]" style={{ color: 'var(--ink)' }}>
+              {project.desc[lang]}
+            </p>
+          </div>
+
+          {/* Action Links */}
+          <div
+            className="mt-7 flex flex-wrap items-center gap-3 border-t pt-5"
+            style={{ borderColor: 'var(--line)' }}
+          >
+            {project.demoUrl && (
+              <a
+                href={project.demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="print-border print-shadow inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-xs font-semibold tracking-[0.1em] uppercase"
+                style={{ backgroundColor: 'var(--accent)', color: '#111111' }}
+              >
+                <ExternalLink size={15} />
+                <span>{t.viewLive}</span>
+              </a>
+            )}
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="print-border print-shadow inline-flex min-h-[44px] items-center gap-2 px-5 font-mono text-xs font-semibold tracking-[0.1em] uppercase"
+                style={{ backgroundColor: 'var(--ink)', color: 'var(--paper)' }}
+              >
+                <GitBranch size={15} />
+                <span>{t.viewRepo}</span>
+              </a>
+            )}
+
+            {!project.demoUrl && !project.githubUrl && (
+              <span className="font-mono text-xs" style={{ color: 'var(--ink-muted)' }}>
+                {t.privateProjectNote}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={onClose}
+              className="print-border ml-auto inline-flex min-h-[44px] items-center px-4 font-mono text-xs font-semibold uppercase hover:bg-[var(--ink)] hover:text-[var(--paper)]"
+            >
+              {t.closeLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>,
     document.body
   );
 }

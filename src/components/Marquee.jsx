@@ -17,7 +17,6 @@ import {
   SiCpanel,
 } from 'react-icons/si';
 import { ScanText } from 'lucide-react';
-import { palette } from '../data/skills';
 
 // react-fast-marquee ships a CJS-only build; depending on the bundler's
 // interop, the default export can land one level deeper than expected.
@@ -52,26 +51,20 @@ export default function Marquee({ items, showIcons = false, speed = 45, directio
       }}
     >
       <FastMarquee gradient={false} speed={speed} direction={direction} pauseOnHover autoFill>
-        {items.map((label, i) => {
-          const c = palette[i % palette.length];
+        {items.map((label) => {
           const Icon = showIcons ? TECH_ICONS[label] : null;
           return (
-            <div key={label} className="flex flex-shrink-0 items-center">
-              <div
-                className="mx-1.5 flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap"
-                style={{
-                  color: 'var(--text-h)',
-                  background: 'var(--glass)',
-                  border: '1px solid var(--glass-brd)',
-                  boxShadow: 'var(--shadow)',
-                }}
-              >
-                {Icon && <Icon size={15} style={{ color: c }} />}
-                {label}
-              </div>
-              <span aria-hidden="true" className="mx-2 text-[8px]" style={{ color: 'var(--accent-brd)' }}>
-                ✦
-              </span>
+            <div
+              key={label}
+              className="mx-1.5 flex flex-shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium whitespace-nowrap"
+              style={{
+                color: 'var(--text-h)',
+                background: 'var(--surface)',
+                border: '1px solid var(--border)',
+              }}
+            >
+              {Icon && <Icon size={15} style={{ color: 'var(--accent)' }} />}
+              {label}
             </div>
           );
         })}

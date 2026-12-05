@@ -1,150 +1,220 @@
-import { motion } from 'framer-motion';
-import { ArrowUpRight, MapPin } from 'lucide-react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useEffect, useRef } from 'react';
 import { useLang } from '../context/LangContext';
-import { skillPills } from '../data/skills';
-import { social } from '../data/social';
-import SectionHeader from './SectionHeader';
 
-const CARD_REVEAL = {
-  initial: { opacity: 0, y: 30 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, amount: 0.3 },
-};
+gsap.registerPlugin(ScrollTrigger);
 
 export default function About() {
   const { t } = useLang();
+  const sectionRef = useRef(null);
+  const circlePathRef = useRef(null);
+  const strikePathRef = useRef(null);
 
-  const socials = [
-    ['GitHub', social.github, true],
-    ['LinkedIn', social.linkedin, true],
-    ['Email', `mailto:${social.email}`, false],
-  ];
+  useEffect(() => {
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!sectionRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const circle = circlePathRef.current;
+      const strike = strikePathRef.current;
+
+      if (circle) {
+        const len = circle.getTotalLength();
+        gsap.set(circle, {
+          strokeDasharray: len,
+          strokeDashoffset: prefersReduced ? 0 : len,
+        });
+        if (!prefersReduced) {
+          gsap.to(circle, {
+            strokeDashoffset: 0,
+            duration: 1.0,
+            ease: 'power2.out',
+            scrollTrigger: {
+              trigger: circle,
+              start: 'top 80%',
+              once: true,
+            },
+          });
+        }
+      }
+
+      if (strike) {
+        const len = strike.getTotalLength();
+        gsap.set(strike, {
+          strokeDasharray: len,
+          strokeDashoffset: prefersReduced ? 0 : len,
+        });
+        if (!prefersReduced) {
+          gsap.to(strike, {
+            strokeDashoffset: 0,
+            duration: 0.9,
+            ease: 'power2.inOut',
+            scrollTrigger: {
+              trigger: strike,
+              start: 'top 82%',
+              once: true,
+            },
+          });
+        }
+      }
+
+      if (!prefersReduced) {
+        gsap.from('.manifesto-note', {
+          y: 28,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: '.manifesto-notes-grid',
+            start: 'top 84%',
+            once: true,
+          },
+        });
+      }
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  const rotations = ['-rotate-2', 'rotate-2', '-rotate-1'];
 
   return (
-    <section id="about" className="relative z-[2] mx-auto max-w-[1180px] px-6 py-[80px]">
-      <SectionHeader eyebrow={t.ebAbout} title={t.tAbout} className="mb-12" />
-
-      <div className="grid grid-cols-1 gap-4 min-[861px]:[grid-template-columns:1.6fr_1fr] min-[861px]:[grid-template-rows:auto_auto]">
-        {/* bio terminal — gold border-beam frame, spans both rows */}
-        <motion.div
-          {...CARD_REVEAL}
-          transition={{ duration: 0.7, ease: [0.2, 0.7, 0.2, 1] }}
-          className="relative overflow-hidden rounded-[24px] p-[1.5px] min-[861px]:row-span-2"
+    <section
+      ref={sectionRef}
+      id="about"
+      className="ruled-paper relative border-b px-5 py-20 sm:px-10 sm:py-28 lg:px-20 lg:py-36"
+      style={{ borderColor: 'var(--line)', color: 'var(--ink)' }}
+    >
+      <div className="mx-auto max-w-[1220px] pl-5 sm:pl-12">
+        <p
+          className="mb-5 font-mono text-[11px] font-semibold tracking-[0.16em] uppercase"
+          style={{ color: 'var(--accent-text)' }}
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{ boxShadow: 'inset 0 0 0 1.5px var(--glass-brd)' }}
-          />
-          <div
-            className="glass-surface relative flex h-full flex-col justify-between gap-8 rounded-[23px] p-8"
-          >
-            <div>
-              <div
-                className="mb-5 flex items-center gap-1.5 font-mono text-xs tracking-[2px]"
-                style={{ color: 'var(--accent)' }}
-              >
-                // whoami
-                <motion.span
-                  aria-hidden="true"
-                  className="inline-block h-[13px] w-[2px]"
-                  style={{ background: 'var(--accent)' }}
-                />
-              </div>
-              <p
-                className="font-light leading-[1.9]"
-                style={{ color: 'var(--text-b)', fontSize: 'clamp(16px,1.6vw,19px)' }}
-              >
-                {t.aboutDesc}
-              </p>
-            </div>
+          {t.ebAbout}
+        </p>
 
-            <div>
-              <div className="glow-hairline mb-6" />
-              <div className="flex flex-wrap gap-2.5">
-                {skillPills.map((sk, i) => (
-                  <motion.span
-                    key={sk.label}
-                    initial={{ opacity: 0, scale: 0.6 }}
-                    whileInView={{ opacity: 1, scale: 1 }}
-                    viewport={{ once: true, amount: 0.6 }}
-                    transition={{ duration: 0.4, delay: i * 0.05, type: 'spring', stiffness: 300, damping: 18 }}
-                    whileHover={{ scale: 1.08, y: -2 }}
-                    className="rounded-full px-3.5 py-1.5 text-[13px] font-medium"
-                    style={{
-                      color: 'var(--text-h)',
-                      background: 'var(--accent-bg)',
-                      border: '1px solid var(--glass-brd)',
-                    }}
-                  >
-                    {sk.label}
-                  </motion.span>
-                ))}
-              </div>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* availability */}
-        <motion.div
-          {...CARD_REVEAL}
-          transition={{ duration: 0.7, delay: 0.12, ease: [0.2, 0.7, 0.2, 1] }}
-          whileHover={{ y: -5 }}
-          className="glass flex flex-col justify-between gap-6 rounded-[24px] p-7"
+        {/* Big Editorial Manifesto Headline with GSAP-drawn Orange Circle */}
+        <h2
+          className="font-editorial max-w-[20ch] font-bold"
+          style={{
+            fontSize: 'clamp(2.2rem, 5.2vw, 4.4rem)',
+            lineHeight: 1.12,
+          }}
         >
-          <div className="flex items-center gap-2.5">
-            <span className="h-[9px] w-[9px] rounded-full bg-emerald-400" />
-            <span className="font-heading text-[17px] font-semibold" style={{ color: 'var(--text-h)' }}>
-              {t.status}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 text-sm" style={{ color: 'var(--text-b)' }}>
-            <MapPin size={14} style={{ color: 'var(--accent)' }} />
-            {t.location}
-          </div>
-          <a
-            data-cursor-hover
-            href={`mailto:${social.email}`}
-            className="btn-pop sheen inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3.5 text-sm font-semibold"
-          >
-            {t.hireMe} <ArrowUpRight size={15} />
-          </a>
-        </motion.div>
-
-        {/* connect */}
-        <motion.div
-          {...CARD_REVEAL}
-          transition={{ duration: 0.7, delay: 0.22, ease: [0.2, 0.7, 0.2, 1] }}
-          whileHover={{ y: -5 }}
-          className="glass flex flex-col rounded-[24px] p-7"
-        >
-          <div className="mb-4 font-mono text-[11px] tracking-[2.5px] uppercase" style={{ color: 'var(--accent)' }}>
-            Connect
-          </div>
-          {socials.map(([label, href, external], i) => (
-            <a
-              key={label}
-              data-cursor-hover
-              href={href}
-              target={external ? '_blank' : undefined}
-              rel={external ? 'noopener noreferrer' : undefined}
-              className="group flex items-center justify-between py-3"
-              style={{ borderBottom: i < socials.length - 1 ? '1px solid var(--glass-brd)' : 'none' }}
+          {t.aboutHeadlineStart}{' '}
+          <span className="relative inline-block px-2">
+            <span className="editorial-italic font-bold">{t.aboutHeadlineCircle}</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 320 96"
+              fill="none"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -inset-x-3 -inset-y-2 h-[calc(100%+16px)] w-[calc(100%+24px)]"
             >
-              <span
-                className="font-heading text-[16px] font-semibold transition-colors group-hover:!text-[var(--accent)]"
-                style={{ color: 'var(--text-h)' }}
-              >
-                {label}
-              </span>
-              <ArrowUpRight
-                size={16}
-                className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                style={{ color: 'var(--accent)' }}
+              <path
+                ref={circlePathRef}
+                d="M 28 18 C 96 3, 252 6, 298 30 C 322 44, 304 78, 240 87 C 156 98, 34 91, 14 64 C -2 41, 16 20, 52 13"
+                stroke="#FF4D2A"
+                strokeWidth="3.2"
+                strokeLinecap="round"
               />
-            </a>
-          ))}
-        </motion.div>
+            </svg>
+          </span>{' '}
+          {t.aboutHeadlineEnd}
+        </h2>
+
+        {/* Proofread Strikethrough Replacement Block */}
+        <div
+          className="mt-10 border-y py-8 sm:mt-14 sm:py-10"
+          style={{ borderColor: 'var(--line-soft)' }}
+        >
+          <div className="relative inline-block max-w-full">
+            <p
+              className="font-editorial text-xl font-medium opacity-60 sm:text-2xl lg:text-3xl"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              {t.aboutOldPhrase}
+            </p>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 760 28"
+              fill="none"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute top-1/2 -left-1 h-6 w-[calc(100%+8px)] -translate-y-1/2"
+            >
+              <path
+                ref={strikePathRef}
+                d="M 2 15 C 210 10, 510 19, 758 13"
+                stroke="#FF4D2A"
+                strokeWidth="4.2"
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+
+          <div className="mt-4 flex items-start gap-3">
+            <span
+              aria-hidden="true"
+              className="font-mono text-2xl font-bold sm:text-3xl"
+              style={{ color: 'var(--accent)' }}
+            >
+              ^
+            </span>
+            <p
+              className="editorial-italic text-2xl font-semibold sm:text-3xl lg:text-4xl"
+              style={{ color: 'var(--ink)' }}
+            >
+              {t.aboutNewPhrase}
+            </p>
+          </div>
+        </div>
+
+        {/* Profile Narrative + Yellow Paper Sticky Notes */}
+        <div className="mt-12 grid grid-cols-1 items-start gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <p
+              className="mb-3 font-mono text-[11px] font-semibold tracking-[0.14em] uppercase"
+              style={{ color: 'var(--ink-muted)' }}
+            >
+              EDITORIAL NOTE // {t.location}
+            </p>
+            <p
+              className="max-w-[58ch] text-[16.5px] leading-[1.85] sm:text-[17.5px]"
+              style={{ color: 'var(--ink)' }}
+            >
+              {t.aboutDesc}
+            </p>
+          </div>
+
+          {/* 3 Tilted Yellow Paper Sticky Notes */}
+          <div className="manifesto-notes-grid grid grid-cols-1 gap-5 sm:grid-cols-3 lg:col-span-6 lg:grid-cols-1 xl:grid-cols-3">
+            {t.stickyNotes.map((note, idx) => (
+              <aside
+                key={note.code}
+                className={`manifesto-note print-border print-shadow flex flex-col justify-between p-5 transition-transform duration-200 hover:rotate-0 ${rotations[idx % rotations.length]}`}
+                style={{
+                  backgroundColor: 'var(--sticky)',
+                  color: 'var(--sticky-ink)',
+                }}
+              >
+                <div>
+                  <div className="mb-3 flex items-center justify-between border-b border-[#111111]/30 pb-2 font-mono text-[10px] font-semibold tracking-[0.14em] uppercase">
+                    <span>{note.code}</span>
+                    <span>PIN</span>
+                  </div>
+                  <h3 className="font-editorial text-xl leading-snug font-bold">
+                    {note.title}
+                  </h3>
+                  <p className="mt-2.5 text-[13.5px] leading-[1.65] text-[#111111]/90">
+                    {note.body}
+                  </p>
+                </div>
+              </aside>
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
